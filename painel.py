@@ -2010,23 +2010,75 @@ nav{transition:transform .35s var(--ease),opacity .3s}
 .mzLbl{display:block;font-size:12px;color:var(--mut);margin:12px 0 0}
 .mzChip{display:inline-flex;align-items:center;gap:6px;background:var(--btn);border-radius:999px;padding:5px 6px 5px 12px;margin:3px 4px 3px 0;font-size:12px}
 .mzChip button{padding:2px 8px;border-radius:999px;font-size:12px;background:var(--btn2)}
-/* ===== DECK ===== */
-.dkTopo{display:flex;align-items:center;gap:8px}
-.dkPags{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
-.dkPags::-webkit-scrollbar{display:none}
-.dkPags .btn{flex:none;padding:6px 12px;font-size:12px}
-.dkGrid{display:grid;gap:8px;margin-top:12px}
-.dkBtn{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;border-radius:14px;background:var(--c,#2a2a38);color:#fff;border:2px solid transparent;font-weight:600;min-width:0}
-.dkBtn .dkIco{font-size:28px;line-height:1}
-.dkBtn .dkRot{font-size:11px;line-height:1.1;word-break:break-word;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-.dkBtn.on{border-color:#fff;box-shadow:0 0 0 2px var(--c,#7c00f0),0 0 16px var(--c,#7c00f0)}
-.dkBtn.add{background:transparent;border:2px dashed var(--mut2);color:var(--mut);font-size:26px}
-.dkGrid.edit .dkBtn:not(.add){outline:2px dashed var(--acc2);outline-offset:-5px}
+/* mesa: modo aparelho (celular deitado) */
+#p-mesa .mzPort{display:grid;gap:12px;align-content:start}
+#p-mesa .mzDevWrap,#p-mesa .mzVoltar,#p-mesa .mzFechar{display:none}
+#p-mesa.dev .mzPort{display:none}
+#p-mesa.dev .mzDevWrap{display:block}
+#p-mesa.dev.setup .mzPort{display:grid}
+#p-mesa.dev.setup .mzDevWrap{display:none}
+#p-mesa.dev.setup .mzVoltar{display:block;position:sticky;top:0;z-index:4}
+.mzDevWrap{width:min(100%,calc((100vh - 96px)*1.745));margin:0 auto;touch-action:none}
+.mzDevWrap svg{display:block;width:100%;height:auto;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#p-mesa.dev.rot .mzDevWrap{position:fixed;z-index:50;top:0;left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg);background:var(--bg);display:flex;align-items:center;justify-content:center}
+#p-mesa.dev.rot .mzDevWrap svg{width:min(100%,calc(100vw*1.745));height:auto}
+#p-mesa.dev.rot:not(.setup) .mzFechar{display:block;position:fixed;z-index:51;top:calc(100vh - 54px);left:6px;width:44px;height:44px;border-radius:50%;padding:0;transform:rotate(90deg)}
+#p-mesa .mzDica{background:var(--card2);border:1px dashed var(--mut2)}
+.mzSk .hit{fill:transparent;cursor:grab}
+.mzB{cursor:pointer}
+/* ===== DECK (estilo Stream Deck) ===== */
+.dkBarra{display:flex;align-items:center;gap:8px}
+.dkPerfis{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.dkPerfis::-webkit-scrollbar{display:none}
+.dkPerfis .btn{flex:none;padding:6px 12px;font-size:12px}
+.dkDev{margin:12px auto 0;background:linear-gradient(180deg,#27272d,#131317);border-radius:22px;padding:14px;border:1px solid #34343c;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 30px rgba(0,0,0,.55);width:min(100%,calc((100vh - 190px)*var(--c)/var(--r) + 28px))}
+.dkCam{display:flex;align-items:center;gap:8px;color:#9a9aa8;font-size:12px;margin:0 0 8px 2px}
+.dkGrid{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:clamp(5px,1.6vw,12px)}
+.dkKey{container-type:size;aspect-ratio:1/1;position:relative;background:var(--k,#1b1b22);border-radius:clamp(8px,2.4vw,16px);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),inset 0 10px 18px rgba(255,255,255,.05);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqmin;padding:4cqmin;overflow:hidden;min-width:0;transition:transform .08s,filter .15s}
+.dkKey::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,0) 45%);pointer-events:none}
+.dkKey:active,.dkKey.press{transform:scale(.93);filter:brightness(1.3)}
+.dkKey .dkI{font-size:max(15px,50cqmin);line-height:1}
+.dkKey .dkI.info{font-size:max(13px,32cqmin);font-weight:700;letter-spacing:-.02em}
+.dkKey .dkT{font-size:max(9px,16cqmin);line-height:1.05;font-weight:600;text-align:center;max-width:100%;word-break:break-word;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.dkKey.ativo{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 0 14px var(--k)}
+.dkKey.vazio{background:#0d0d10;border-color:#1a1a20}
+.dkKey.vazio::after{display:none}
+.dkGrid.edit .dkKey{outline:2px dashed rgba(164,92,255,.75);outline-offset:-4px}
+.dkGrid.edit .dkKey.vazio::before{content:"+";color:#6a6a78;font-size:34cqmin}
+.dkKey.voltar{background:#202026}
+.dkKey.mover{outline:3px solid #ffd60a!important}
+.dkPontos{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.dkPontos i{width:9px;height:9px;border-radius:50%;background:var(--mut2);display:block;cursor:pointer}
+.dkPontos i.on{background:var(--acc2)}
 .dkModal{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:flex;align-items:flex-end;justify-content:center}
-.dkCaixa{background:var(--panel);width:100%;max-width:680px;border-radius:20px 20px 0 0;padding:16px;max-height:92vh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-.dkCaixa label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
-.dkCaixa input[type=text],.dkCaixa select{width:100%}
-.dkCaixa input[type=color]{width:100%;height:42px;padding:2px}
+.dkSheet{background:var(--panel);width:100%;max-width:680px;border-radius:20px 20px 0 0;padding:16px;max-height:94vh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.dkSheet label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+.dkSheet input[type=text],.dkSheet input[type=number],.dkSheet select{width:100%}
+.dkSheet input[type=color]{width:100%;height:40px;padding:2px}
+.dkPrev{width:96px;margin:4px auto 6px}
+.dkPrev .dkKey{width:96px}
+.dkEmojis,.dkCores{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dkEmojis button{padding:4px 7px;font-size:20px;background:var(--btn);border-radius:8px}
+.dkCores button{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.dkPasso{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
+.dkSheet details{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.dkSheet summary{cursor:pointer;font-size:13px;color:var(--mut)}
+@media (orientation:landscape) and (max-height:620px){
+  #p-deck .panel{padding:8px}
+  #p-deck .hint,#p-deck h2{display:none}
+}
+@media (orientation:landscape) and (max-height:620px){
+  body.abaFull header{display:none}
+  body.abaFull .mzDevWrap{width:min(100%,calc((100vh - 28px)*1.745))}
+  body.abaFull .dkDev{width:min(100%,calc((100vh - 96px)*var(--c)/var(--r) + 28px))}
+}
+.navFab{display:none}
+@media (orientation:landscape) and (max-height:620px){
+  body.abaFull nav{transform:translate(-50%,150%);opacity:0;pointer-events:none}
+  body.abaFull.navAberta nav{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  body.abaFull .navFab{display:flex;position:fixed;z-index:30;left:8px;top:8px;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);color:var(--fg);font-size:20px;padding:0}
+  body.abaFull{padding-bottom:6px}
+}
 </style>
 </head>
 <body data-modo="iniciante">
@@ -2632,6 +2684,15 @@ nav{transition:transform .35s var(--ease),opacity .3s}
   </section>
 
   <section id="p-mesa" class="page hid">
+    <button class="btn acc block mzVoltar" onclick="mzSetup(false)">← Voltar à mesa</button>
+    <div class="mzDevWrap" id="mzDevWrap"></div>
+    <button class="btn mzFechar" onclick="mzTelaCheia()">✕</button>
+    <div class="mzPort">
+    <div class="panel mzDica">
+      <h2>Mesa de som</h2>
+      <div class="hint" style="margin-top:0">Deite o celular pra abrir a mesa completa, igual ao aparelho. Se a tela não gira, use o botão abaixo.</div>
+      <button class="btn acc block" style="margin-top:8px" onclick="mzTelaCheia()">⛶ Abrir mesa em tela cheia</button>
+    </div>
     <div class="panel">
       <h2>Medidores</h2>
       <div class="mzMed"><span class="mzIco">🎤</span><div class="mzBarra"><i id="mzMic"></i><b id="mzPico"></b></div></div>
@@ -2639,7 +2700,7 @@ nav{transition:transform .35s var(--ease),opacity .3s}
       <div class="hint" id="mzStatus">Carregando…</div>
     </div>
     <div class="panel">
-      <h2>Mesa de som</h2>
+      <h2>Knobs</h2>
       <div class="mzKnobs" id="mzKnobs"></div>
       <div class="grid g2" style="margin-top:12px">
         <button class="btn ghost" id="mzMudoMic" onclick="mzMudo('mic')">🎤 Mutar microfone</button>
@@ -2664,7 +2725,16 @@ nav{transition:transform .35s var(--ease),opacity .3s}
         <input type="range" class="mzSel" id="mzForca" min="0" max="100" oninput="$('#mzForcaTxt').textContent=this.value+'%'" onchange="mzCfg('forca',parseInt(this.value,10))">
       </div>
       <button class="btn ghost block" id="mzMonitor" style="margin-top:12px" onclick="mzMonitor()">🎧 Monitorar meu microfone: DESLIGADO</button>
+      <label class="mzLbl">EQ do microfone</label>
+      <select class="mzSel" id="mzEq" onchange="mzCfg('eq',parseInt(this.value,10))">
+        <option value="0">Desligado</option><option value="1">Voz clara</option><option value="2">Voz quente (mais grave)</option><option value="3">Rádio</option>
+      </select>
       <div class="hint" id="mzRota"></div>
+    </div>
+    <div class="panel">
+      <h2>Amostras Custom A–D</h2>
+      <div class="grid g2" id="mzAmostras"></div>
+      <div class="hint">Toque pra tocar. <b>Segure</b> pra gravar até 15 s do microfone (solte pra salvar). Pra tocar, deixe ligado o voice changer (manda pro Discord) ou o monitor (você ouve).</div>
     </div>
     <div class="panel">
       <h2>Dispositivos de áudio</h2>
@@ -2678,7 +2748,7 @@ nav{transition:transform .35s var(--ease),opacity .3s}
       <select class="mzSel" id="mzSelAux" onchange="mzCfg('aux',this.value)"></select>
       <label class="mzLbl">Portão de ruído: <span id="mzGateTxt">desligado</span></label>
       <input type="range" class="mzSel" id="mzGate" min="0" max="60" value="0" oninput="mzGateTxt(this.value)" onchange="mzCfg('gate',parseInt(this.value,10))">
-      <div class="hint">O portão silencia o que sai pro cabo/monitor quando você não está falando. Use a barra do microfone lá em cima pra achar o ponto certo.</div>
+      <div class="hint">O portão silencia o que sai pro cabo/monitor quando você não está falando. Use a barra do microfone pra achar o ponto certo.</div>
     </div>
     <div class="panel">
       <h2>Apps de chat</h2>
@@ -2689,51 +2759,75 @@ nav{transition:transform .35s var(--ease),opacity .3s}
       </div>
       <div class="hint">Esses apps entram no lado “Chat” do botão Game ⇄ Chat. Todo o resto conta como “Game”. A lista mostra apps tocando som agora.</div>
     </div>
+    </div>
   </section>
 
   <section id="p-deck" class="page hid">
     <div class="panel">
       <h2>Stream Deck</h2>
-      <div class="dkTopo">
-        <div class="dkPags" id="dkPaginas"></div>
+      <div class="dkBarra">
+        <div class="dkPerfis" id="dkPerfis"></div>
         <button class="btn mini" id="dkEditBtn" onclick="dkEditar()">✏️ Editar</button>
       </div>
-      <div class="dkGrid" id="dkGrid"></div>
+      <div class="dkDev" id="dkDev">
+        <div class="dkCam hid" id="dkCam"></div>
+        <div class="dkGrid" id="dkGrid"></div>
+      </div>
+      <div class="dkPontos" id="dkPontos"></div>
       <div id="dkEdBar" class="hid" style="margin-top:12px">
         <div class="grid g2">
+          <select id="dkLayout" onchange="dkLayout(this.value)">
+            <option value="3x2">3×2 (Mini)</option><option value="4x2">4×2 (Neo)</option><option value="5x3">5×3 (MK.2)</option><option value="8x4">8×4 (XL)</option>
+          </select>
           <button class="btn ghost" onclick="dkNovaPagina()">+ Página</button>
-          <button class="btn ghost" onclick="dkRenomearPagina()">Renomear página</button>
-          <button class="btn ghost" onclick="dkExcluirPagina()">Excluir página</button>
-          <select id="dkCols" onchange="dkColunas(this.value)"><option value="3">3 colunas</option><option value="4">4 colunas</option><option value="5">5 colunas</option><option value="6">6 colunas</option></select>
+          <button class="btn ghost" onclick="dkRenomearTela()">Renomear esta tela</button>
+          <button class="btn ghost" onclick="dkExcluirTela()">Excluir esta tela</button>
+          <button class="btn ghost" onclick="dkNovoPerfil()">+ Perfil</button>
+          <button class="btn ghost" onclick="dkRenomearPerfil()">Renomear perfil</button>
+          <button class="btn ghost" onclick="dkExcluirPerfil()">Excluir perfil</button>
         </div>
       </div>
-      <div class="hint" id="dkDica">Toque num botão pra executar. Em “Editar”, toque num botão pra mudar ou no + pra criar. Botões de mic, monitor e voz acendem quando ativos.</div>
+      <div class="hint" id="dkDica">Toque numa tecla pra executar. Teclas de mic, monitor e voz mudam de cor quando ativas. Em “Editar”, toque numa tecla pra configurar. Arraste pro lado pra trocar de página.</div>
     </div>
   </section>
 
 </main>
 
 <div class="dkModal hid" id="dkModal" onclick="if(event.target===this)dkFecharEditor()">
-  <div class="dkCaixa">
-    <h2 id="dkEdTitulo" style="margin:0 0 6px">Botão</h2>
-    <label>Nome</label><input type="text" id="dkEdRotulo" maxlength="28" placeholder="Ex: Mutar mic">
-    <label>Ícone (emoji ou letra)</label><input type="text" id="dkEdIcone" maxlength="8" placeholder="🎙️">
-    <label>Cor</label><input type="color" id="dkEdCor" value="#2a2a38">
-    <label>O que o botão faz</label><select id="dkEdTipo" onchange="dkEdTipoMudou()"></select>
-    <label id="dkEdValorLbl">Valor</label>
+  <div class="dkSheet">
+    <h2 id="dkEdTitulo" style="margin:0 0 6px">Tecla</h2>
+    <div class="dkPrev"><div class="dkKey" id="dkPrevKey"></div></div>
+    <label>Ação</label><select id="dkEdAcao" onchange="dkEdAcaoMudou()"></select>
     <div id="dkEdValorBox"></div>
+    <div id="dkEdPassos" class="hid">
+      <label>Passos (rodam em ordem)</label>
+      <div id="dkEdPassosLista"></div>
+      <button class="btn ghost mini block" style="margin-top:8px" onclick="dkAddPasso()">+ Passo</button>
+    </div>
+    <label>Título</label><input type="text" id="dkEdTit" maxlength="28" oninput="dkEdPrev()">
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="dkEdMostrar" checked onchange="dkEdPrev()"> Mostrar título na tecla</label>
+    <label>Ícone (emoji ou letras)</label><input type="text" id="dkEdIcone" maxlength="8" oninput="dkEdPrev()">
+    <div class="dkEmojis" id="dkEmojis"></div>
+    <label>Cor da tecla</label><input type="color" id="dkEdCor" oninput="dkEdPrev()">
+    <div class="dkCores" id="dkCores"></div>
+    <details id="dkEdAltBox"><summary>Aparência quando ativo (toggle)</summary>
+      <label>Título</label><input type="text" id="dkAltTit" maxlength="28" oninput="dkEdPrev()">
+      <label>Ícone</label><input type="text" id="dkAltIcone" maxlength="8" oninput="dkEdPrev()">
+      <label>Cor</label><input type="color" id="dkAltCor" value="#6b21d6" oninput="dkAltCorMexeu=true;dkEdPrev()">
+      <div class="hint">Vale pra teclas que têm estado (mic, monitor, voz, EQ…). Deixe em branco pra usar o padrão.</div>
+    </details>
     <div class="grid g2" style="margin-top:14px">
       <button class="btn acc" onclick="dkEdSalvar()">Salvar</button>
       <button class="btn ghost" onclick="dkFecharEditor()">Cancelar</button>
     </div>
-    <div class="grid g3" id="dkEdMover" style="margin-top:8px">
-      <button class="btn ghost mini" onclick="dkEdMover(-1)">◀ Mover</button>
-      <button class="btn ghost mini" onclick="dkEdMover(1)">Mover ▶</button>
-      <button class="btn red mini" id="dkEdExcluir" onclick="dkEdExcluir()">Excluir</button>
+    <div class="grid g2" id="dkEdExtra" style="margin-top:8px">
+      <button class="btn ghost mini" onclick="dkEdMover()">↔ Trocar de lugar</button>
+      <button class="btn red mini" onclick="dkEdLimpar()">Limpar tecla</button>
     </div>
   </div>
 </div>
 
+<button class="navFab" id="navFab" onclick="document.body.classList.toggle('navAberta')" aria-label="Abas">&#9776;</button>
 <nav>
   <button data-t="acoes" class="on"><span class="ico">&#9889;</span>Ações</button>
   <button data-t="deck"><span class="ico">&#128306;</span>Deck</button>
@@ -4023,6 +4117,7 @@ function show(nome){
   if(nome==="pc"){iniciarPollStatus();carregarProcessos();carregarComandos();iniciarPollTopProcs()}else{pararPollStatus();pararPollTopProcs()}
   if(nome==="mouse"){initTouchpad();acIniciarPoll()}else acPararPoll();
   if(nome==="midia"){audioCarregar();carregarMixer();iniciarPollMixer();iniciarPollSmtc();volIniciarPoll()}else{pararPollMixer();pararPollSmtc();volPararPoll()}
+  document.body.classList.toggle("abaFull",nome==="mesa"||nome==="deck");document.body.classList.remove("navAberta");
   if(nome==="mesa")mzIniciar();else mzParar();
   if(nome==="deck")dkIniciar();else dkParar();
   if(nome==="texto"){carregarClipHist();iniciarPollClipHist();carregarTeclasPersistentes();carregarPerfis()}else{pararPollClipHist()}
@@ -4926,7 +5021,6 @@ icoIniciar();
 function acordar(){document.body.classList.remove("navZzz");clearTimeout(t);if(mq.matches)t=setTimeout(()=>{if(mq.matches)document.body.classList.add("navZzz")},3000)}
 ["touchstart","touchmove","pointerdown","pointermove","scroll","wheel","keydown"].forEach(e=>addEventListener(e,acordar,{passive:true,capture:true}));
 try{mq.addEventListener("change",acordar)}catch(e){}acordar()})();
-
 /* ===== ÁUDIO: mesa de som + voice changer ===== */
 const MZ={est:null,knobs:null,timerN:null,timerE:null,ultInt:0,pico:0,busy:false,erroUlt:0,
  efeitos:[["normal","🙂","Normal"],["autotune","🎤","Autotune"],["homem","👨","Homem"],["mulher","👩","Mulher"],["elder","👴","Idoso"],["monstro","👹","Monstro"],["robo","🤖","Robô"],["megafone","📢","Megafone"],["baby","👶","Bebê"]]};
@@ -4965,7 +5059,7 @@ function mzBarra(id,v){const e=$("#"+id);if(e)e.style.clipPath="inset(0 "+((1-Ma
 async function mzNiveis(){
   if(MZ.busy||document.hidden||ABA_ATUAL!=="mesa")return;MZ.busy=true;
   try{const j=await get("/api/mesa/niveis");if(j.erro)return;mzBarra("mzMic",j.mic);mzBarra("mzSaida",j.saida);
-    MZ.pico=Math.max(j.mic,MZ.pico-0.015);const p=$("#mzPico");if(p)p.style.left="calc("+(MZ.pico*100).toFixed(1)+"% - 2px)"}
+    if(MZ.dev){mzLeds(MZ.dev.leds.mic,j.mic,MZ.dev.cores);mzLeds(MZ.dev.leds.saida,j.saida,MZ.dev.cores)}MZ.pico=Math.max(j.mic,MZ.pico-0.015);const p=$("#mzPico");if(p)p.style.left="calc("+(MZ.pico*100).toFixed(1)+"% - 2px)"}
   finally{MZ.busy=false}}
 function mzSel(id,lista,atual,vazio){
   const s=$("#"+id);if(!s)return;const chave=JSON.stringify([lista,atual]);if(s._k===chave||document.activeElement===s)return;s._k=chave;
@@ -5010,7 +5104,9 @@ async function mzEstado(){
   let r="";
   if(lig){r=j.motor.saidas.indexOf("cabo")>=0?"✅ Sua voz modificada está indo pro cabo virtual. No Discord/jogo, escolha como microfone o “CABLE Output” (ou o par do cabo que você usa).":"Sem cabo virtual: a voz modificada só dá pra ouvir com o monitor ligado. Pra mandar pro Discord/jogos é preciso instalar um cabo de áudio virtual (ex.: VB-CABLE, gratuito). O RotaControl não instala drivers."}
   else r="Escolha um efeito pra ligar. Com monitor ligado use fone, senão dá microfonia.";
-  $("#mzRota").textContent=r}
+  $("#mzRota").textContent=r;
+  const eqs=$("#mzEq");if(document.activeElement!==eqs)eqs.value=j.cfg.eq||0;
+  mzAmostrasUI(j);mzDevAtualizar(j)}
 async function mzApps(){
   const j=await get("/api/volume_mixer");const sel=$("#mzAddApp");if(!sel)return;
   const jaTem=((MZ.est&&MZ.est.cfg.chat_apps)||[]).map(x=>x.toLowerCase());
@@ -5021,79 +5117,300 @@ function mzChips(){
   box.innerHTML="";lista.forEach(n=>{const c=document.createElement("span");c.className="mzChip";c.textContent=n+" ";const x=document.createElement("button");x.textContent="✕";x.onclick=async()=>{await post("/api/mesa/chat_apps",{del:n});await mzEstado();mzChips();mzApps()};c.appendChild(x);box.appendChild(c)})}
 async function mzAddApp(){const v=$("#mzAddApp").value;if(!v){toast("Escolha um app");return}await post("/api/mesa/chat_apps",{add:v});await mzEstado();mzChips();mzApps()}
 async function mzCfg(k,v){const o={};o[k]=v;const j=await post("/api/mesa/set",o);mzErro(j);mzEstado()}
-async function mzLigar(){const e=MZ.est;if(!e)return;const lig=!e.motor.ligado;if(lig&&e.cfg.efeito==="normal"){toast("Escolha um efeito primeiro",1800);return}const j=await post("/api/mesa/set",{ligado:lig});mzErro(j);mzEstado()}
+async function mzLigar(){const e=MZ.est;if(!e)return;const lig=!e.motor.ligado;const j=await post("/api/mesa/set",{ligado:lig});mzErro(j);mzEstado()}
 async function mzEfeito(id){const j=id==="normal"?await post("/api/mesa/set",{ligado:false}):await post("/api/mesa/set",{efeito:id,ligado:true});mzErro(j);mzEstado()}
 async function mzMonitor(){const e=MZ.est;if(!e)return;const j=await post("/api/mesa/set",{monitor:!e.cfg.monitor});mzErro(j);mzEstado()}
 async function mzMudo(alvo){const e=MZ.est;if(!e||!e.vol||!e.vol[alvo]){toast("Indisponível");return}const j=await post("/api/mesa/vol",{alvo,mudo:!e.vol[alvo].mudo});mzErro(j);mzEstado()}
-function mzIniciar(){mzParar();mzEstado().then(()=>{mzChips();mzApps()});MZ.timerE=setInterval(()=>{if(!document.hidden&&ABA_ATUAL==="mesa"){mzEstado().then(mzChips)}},2500);MZ.timerN=setInterval(mzNiveis,120)}
+function mzIniciar(){mzParar();mzDevCriar();mzModo();mzEstado().then(()=>{mzChips();mzApps()});MZ.timerE=setInterval(()=>{if(!document.hidden&&ABA_ATUAL==="mesa"){mzEstado().then(mzChips)}},2500);MZ.timerN=setInterval(mzNiveis,120)}
 function mzParar(){clearInterval(MZ.timerE);clearInterval(MZ.timerN);MZ.timerE=MZ.timerN=null}
 
-/* ===== DECK (botões estilo Stream Deck) ===== */
-const DK={cfg:null,pag:0,edit:false,est:{},timer:null,ed:null};
-const DK_TIPOS=[["abrir","Abrir programa"],["pasta","Abrir pasta"],["url","Abrir site"],["comando","Comando (CMD)"],["atalho","Atalho de teclado"],["texto","Digitar texto"],["midia","Mídia / volume"],["mic_mudo","Mutar/desmutar microfone"],["saida_mudo","Mutar/desmutar som do PC"],["voz","Voice changer"],["monitor","Monitorar microfone (liga/desliga)"],["sistema","Sistema"],["pagina","Ir para outra página"]];
-const DK_DICAS={abrir:"notepad.exe ou C:\\Programas\\app.exe",pasta:"C:\\Users\\voce\\Downloads",url:"youtube.com",comando:"comando do CMD",atalho:"ctrl+shift+m",texto:"texto que será digitado no PC"};
-function dkAtivo(b){const e=DK.est||{};
-  if(b.tipo==="mic_mudo")return e.mic_mudo===true;if(b.tipo==="saida_mudo")return e.saida_mudo===true;if(b.tipo==="monitor")return e.monitor===true;
-  if(b.tipo==="voz"){const v=e.voz;if(!v)return false;if(!b.valor||b.valor==="off"||b.valor==="normal")return v.ligado===false;return v.ligado===true&&v.efeito===b.valor}
+
+/* ===== MESA: aparelho (SVG) quando o celular está deitado ===== */
+const SVGNS="http://www.w3.org/2000/svg";
+function mzModo(){
+  const el=$("#p-mesa");if(!el)return;const land=matchMedia("(orientation:landscape)").matches;
+  const dev=land||!!MZ.forcar;el.classList.toggle("dev",dev);el.classList.toggle("rot",!!MZ.forcar&&!land);if(!dev)el.classList.remove("setup")}
+function mzTelaCheia(){
+  MZ.forcar=!MZ.forcar;const el=$("#p-mesa");el.classList.remove("setup");mzModo();
+  try{if(MZ.forcar){const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}
+  else{try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)document.exitFullscreen()}}catch(e){}}
+function mzSetup(on){$("#p-mesa").classList.toggle("setup",!!on)}
+addEventListener("resize",()=>{if(typeof ABA_ATUAL!=="undefined"&&ABA_ATUAL==="mesa")mzModo()});
+try{matchMedia("(orientation:landscape)").addEventListener("change",()=>{if(ABA_ATUAL==="mesa")mzModo()})}catch(e){}
+function mzXY(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:e.clientX,y:e.clientY}}
+function mzArcoXY(cx,cy,r,a0,a1){if(Math.abs(a1-a0)<0.5)return"";const t0=a0*Math.PI/180,t1=a1*Math.PI/180;return"M"+(cx+r*Math.sin(t0)).toFixed(1)+" "+(cy-r*Math.cos(t0)).toFixed(1)+" A"+r+" "+r+" 0 "+(Math.abs(a1-a0)>180?1:0)+" "+(a1>a0?1:0)+" "+(cx+r*Math.sin(t1)).toFixed(1)+" "+(cy-r*Math.cos(t1)).toFixed(1)}
+function mzSvgKnob(svg,o){
+  const g=document.createElementNS(SVGNS,"g");g.setAttribute("class","mzSk");
+  g.innerHTML='<path class="tr" fill="none" stroke="#aab0be" stroke-width="12" stroke-linecap="round" d="'+mzArcoXY(o.cx,o.cy,o.ra,-135,135)+'"/>'
+   +'<path class="pg" fill="none" stroke="#3d4658" stroke-width="12" stroke-linecap="round" d=""/>'
+   +'<circle cx="'+o.cx+'" cy="'+(o.cy+7)+'" r="'+(o.rc+3)+'" fill="#000" opacity=".18"/>'
+   +'<circle cx="'+o.cx+'" cy="'+o.cy+'" r="'+(o.rc+7)+'" fill="#d9d9e2" stroke="#b4b4c2" stroke-width="2" stroke-dasharray="3 4"/>'
+   +'<circle cx="'+o.cx+'" cy="'+o.cy+'" r="'+o.rc+'" fill="url(#mzCap)" stroke="#b9b9c8" stroke-width="2"/>'
+   +'<circle cx="'+o.cx+'" cy="'+o.cy+'" r="'+(o.rc*0.72)+'" fill="none" stroke="#ffffff" stroke-width="3" opacity=".8"/>'
+   +'<line class="ind" x1="'+o.cx+'" y1="'+(o.cy-o.rc*0.5)+'" x2="'+o.cx+'" y2="'+(o.cy-o.rc*0.82)+'" stroke="#8d8d9c" stroke-width="6" stroke-linecap="round"/>'
+   +'<circle class="hit" cx="'+o.cx+'" cy="'+o.cy+'" r="'+(o.ra+16)+'"/>'
+   +'<text class="vt" x="'+o.lx+'" y="'+(o.ly+26)+'" text-anchor="middle" font-size="20" fill="#7d7d8c"></text>';
+  svg.appendChild(g);
+  const pg=g.querySelector(".pg"),ind=g.querySelector(".ind"),vt=g.querySelector(".vt"),hit=g.querySelector(".hit");
+  const K={valor:o.valor,off:false,muda:false,ativo:false};
+  const ang=v=>-135+270*(v-o.min)/(o.max-o.min);
+  function pintar(){const a=ang(K.valor);ind.setAttribute("transform","rotate("+a+" "+o.cx+" "+o.cy+")");
+    pg.setAttribute("d",mzArcoXY(o.cx,o.cy,o.ra,o.centro!=null?ang(o.centro):-135,a));
+    pg.setAttribute("stroke",K.muda?"#ff3347":"#3d4658");g.querySelector(".tr").setAttribute("stroke",K.muda?"#ffb3bb":"#aab0be");
+    vt.textContent=K.off?"—":(K.muda?"MUDO":(o.fmt?o.fmt(K.valor):Math.round(K.valor)+"%"));vt.setAttribute("fill",K.muda?"#e11d3a":"#7d7d8c");g.style.opacity=K.off?".4":"1"}
+  K.set=v=>{K.valor=Math.max(o.min,Math.min(o.max,v));pintar()};
+  K.desativar=b=>{K.off=b;pintar()};K.mudo=b=>{K.muda=!!b;pintar()};
+  let p0=null,v0=0,tmr=null,ult=0,mexeu=false,t0=0;
+  function enviar(){tmr=null;ult=Date.now();o.onchange&&o.onchange(Math.round(K.valor))}
+  hit.addEventListener("pointerdown",e=>{if(K.off)return;e.preventDefault();try{hit.setPointerCapture(e.pointerId)}catch(x){}K.ativo=true;mexeu=false;t0=Date.now();MZ.ultInt=Date.now();p0=mzXY(svg,e);v0=K.valor});
+  hit.addEventListener("pointermove",e=>{if(!K.ativo)return;const p=mzXY(svg,e),d=(p0.y-p.y)+(p.x-p0.x);if(Math.abs(d)>10)mexeu=true;if(!mexeu)return;K.set(v0+d/300*(o.max-o.min));MZ.ultInt=Date.now();if(!tmr)tmr=setTimeout(enviar,Math.max(0,90-(Date.now()-ult)))});
+  const fim=()=>{if(!K.ativo)return;K.ativo=false;if(tmr){clearTimeout(tmr);tmr=null}MZ.ultInt=Date.now();if(mexeu)enviar();else if(o.ontap&&Date.now()-t0<500)o.ontap()};
+  hit.addEventListener("pointerup",fim);hit.addEventListener("pointercancel",fim);
+  pintar();return K}
+function mzSvgTxt(svg,x,y,t,tam,cor,anc,peso,extra){const e=document.createElementNS(SVGNS,"text");e.setAttribute("x",x);e.setAttribute("y",y);e.setAttribute("font-size",tam||22);e.setAttribute("fill",cor||"#4a4a58");e.setAttribute("text-anchor",anc||"middle");e.setAttribute("font-weight",peso||"600");e.setAttribute("letter-spacing","1.5");e.setAttribute("pointer-events","none");e.textContent=t;svg.appendChild(e);return e}
+function mzSvgBtn(svg,x,y,w,h,linhas,o){
+  const g=document.createElementNS(SVGNS,"g");g.setAttribute("class","mzB");
+  g.innerHTML='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="20" fill="#cdb8ef" stroke="#a98adf" stroke-width="2"/><rect x="'+(x+4)+'" y="'+(y+4)+'" width="'+(w-8)+'" height="'+(h*0.45)+'" rx="16" fill="#fff" opacity=".35"/>';
+  const ts=[];linhas.forEach((l,i)=>{const t=document.createElementNS(SVGNS,"text");t.setAttribute("x",x+w/2);t.setAttribute("y",y+h/2+(linhas.length>1?(i-(linhas.length-1)/2)*24+8:9));t.setAttribute("text-anchor","middle");t.setAttribute("font-size",l.t||24);t.setAttribute("font-weight","600");t.setAttribute("fill",l.c||"#4b3a78");t.setAttribute("pointer-events","none");t.textContent=l.s;g.appendChild(t);ts.push(t)});
+  const dot=document.createElementNS(SVGNS,"circle");dot.setAttribute("cx",x+w-16);dot.setAttribute("cy",y+16);dot.setAttribute("r",6);dot.setAttribute("fill","#7c4dff");dot.setAttribute("opacity","0");g.appendChild(dot);
+  svg.appendChild(g);
+  const B={g,ts,dot,rect:g.querySelector("rect")};
+  B.on=b=>{const r=g.querySelector("rect");r.setAttribute("fill",b?"#9b5cff":"#cdb8ef");r.setAttribute("stroke",b?"#c9a6ff":"#a98adf");g.setAttribute("filter",b?"url(#mzGlow)":"");ts.forEach(t=>t.setAttribute("fill",b?"#ffffff":(t._c||"#4b3a78")))};
+  B.texto=(i,s)=>{if(ts[i])ts[i].textContent=s};
+  B.flash=b=>{g.querySelector("rect").setAttribute("fill",b?"#ffffff":"#cdb8ef");g.querySelector("rect").setAttribute("stroke",b?"#ff9bb0":"#a98adf")};
+  let t0=0,seg=false,tm=null,mexeu=false;
+  g.addEventListener("pointerdown",e=>{e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(x){}t0=Date.now();seg=false;if(o.seg)tm=setTimeout(()=>{seg=true;o.seg(true)},o.segMs||450)});
+  const fim=(canc)=>{if(tm){clearTimeout(tm);tm=null}if(seg){o.seg(false);seg=false;return}if(!canc&&Date.now()-t0<900&&o.clique)o.clique()};
+  g.addEventListener("pointerup",()=>fim(false));g.addEventListener("pointercancel",()=>fim(true));
+  return B}
+function mzDevCriar(){
+  const wrap=$("#mzDevWrap");if(!wrap||MZ.dev)return;
+  const svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("viewBox","0 0 1263 724");
+  svg.innerHTML='<defs><linearGradient id="mzCorpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f7fa"/><stop offset="1" stop-color="#dcdce5"/></linearGradient>'
+   +'<radialGradient id="mzCap" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e9e9f0"/><stop offset="1" stop-color="#c6c6d3"/></radialGradient>'
+   +'<filter id="mzGlow" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+   +'<rect x="26" y="8" width="1211" height="708" rx="66" fill="url(#mzCorpo)" stroke="#b4b4c3" stroke-width="3"/><rect x="42" y="24" width="1179" height="676" rx="54" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>'
+   +'<path d="M66 176 H560 C650 176 690 250 740 308 Q765 338 810 338 H1196" fill="none" stroke="#c2c2cf" stroke-width="4"/><path d="M66 183 H560 C648 183 686 256 734 314" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/>'
+   +'<g fill="none" stroke="#6b6b7a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="104" y="120" width="16" height="26" rx="8"/><path d="M98 138a14 14 0 0 0 28 0M112 152v8M104 160h16"/>'
+   +'<path d="M1048 82v-6a14 14 0 0 1 28 0v6"/><rect x="1044" y="80" width="8" height="14" rx="3"/><rect x="1072" y="80" width="8" height="14" rx="3"/></g>';
+  wrap.appendChild(svg);
+  const D={svg,leds:{mic:[],saida:[]}};
+  const N=22,cores=i=>i>=N-3?"#ff4d6d":(i>=N-8?"#c06bff":"#8a5cff");
+  for(let i=0;i<N;i++){[["mic",160+i*18.2,124],["saida",660+i*17.2,106-i*0.9]].forEach(p=>{const r=document.createElementNS(SVGNS,"rect");r.setAttribute("x",p[1]);r.setAttribute("y",p[2]);r.setAttribute("width",9);r.setAttribute("height",22);r.setAttribute("rx",4.5);r.setAttribute("fill","#cfcfda");r._i=i;svg.appendChild(r);D.leds[p[0]].push(r)})}
+  D.cores=cores;
+  D.pilula=document.createElementNS(SVGNS,"rect");[["x",575],["y",96],["width",70],["height",24],["rx",12]].forEach(a=>D.pilula.setAttribute(a[0],a[1]));D.pilula.setAttribute("fill","#e5e5ec");D.pilula.setAttribute("stroke","#b4b4c3");D.pilula.setAttribute("stroke-width","2");svg.appendChild(D.pilula);
+  // knobs
+  const K={};
+  K.game=mzSvgKnob(svg,{cx:268,cy:322,rc:92,ra:128,min:0,max:100,valor:50,centro:50,lx:268,ly:-18,fmt:v=>v<47?"mais game":(v>53?"mais chat":"centro"),onchange:v=>post("/api/mesa/balanco",{valor:v}).then(mzErro)});
+  K.out=mzSvgKnob(svg,{cx:520,cy:318,rc:60,ra:88,min:0,max:100,valor:50,lx:532,ly:418,onchange:v=>post("/api/mesa/vol",{alvo:"saida",volume:v}).then(mzErro),ontap:()=>mzMudo("saida")});
+  K.mic=mzSvgKnob(svg,{cx:205,cy:558,rc:62,ra:90,min:0,max:100,valor:50,lx:212,ly:676,onchange:v=>post("/api/mesa/vol",{alvo:"mic",volume:v}).then(mzErro),ontap:()=>mzMudo("mic")});
+  K.aux=mzSvgKnob(svg,{cx:440,cy:543,rc:62,ra:90,min:0,max:100,valor:50,lx:450,ly:654,onchange:v=>post("/api/mesa/vol",{alvo:"aux",volume:v}).then(mzErro),ontap:()=>mzMudo("aux")});
+  K.game.set(50);D.k=K;
+  [["GAME",185,462],["CHAT",362,446],["OUTPUT",532,420],["MIC",212,676],["AUX",450,654]].forEach(t=>{if(t[0]==="GAME"||t[0]==="CHAT")mzSvgTxt(svg,t[1],t[2],t[0],24,"#4a4a58");else{}});
+  mzSvgTxt(svg,532,413,"OUTPUT",23);mzSvgTxt(svg,212,668,"MIC",23);mzSvgTxt(svg,450,646,"AUX",23);
+  [["−",462,404],["+",603,394],["−",130,640],["+",294,648],["−",372,636],["+",524,624]].forEach(t=>mzSvgTxt(svg,t[1],t[2],t[0],30,"#555","middle","500"));
+  // ajusta posição das leituras (abaixo dos rótulos)
+  svg.querySelectorAll(".vt").forEach((v,i)=>{const pos=[[268,336],[532,436],[212,694],[450,672]];v.setAttribute("x",pos[i][0]);v.setAttribute("y",pos[i][1]);});
+  // voice changer
+  const vc=document.createElementNS(SVGNS,"g");vc.setAttribute("class","mzB");
+  vc.innerHTML='<rect id="mzVcR" x="826" y="168" width="156" height="90" rx="45" fill="#111" stroke="#2c2c34" stroke-width="3"/><text x="904" y="205" text-anchor="middle" font-size="22" font-weight="700" fill="#b88cff" pointer-events="none" letter-spacing="1">VOICE</text><text x="904" y="233" text-anchor="middle" font-size="22" font-weight="700" fill="#b88cff" pointer-events="none" letter-spacing="1">CHANGER</text>';
+  svg.appendChild(vc);D.vc=vc;
+  vc.addEventListener("pointerup",()=>mzLigar());
+  D.ef={};
+  [["autotune","Autotune",904,152,"c"],["elder","Idoso",980,166,"r"],["monstro","Monstro",1020,206,"r"],["robo","Robô",1004,252,"r"],["megafone","Megafone",914,308,"b"],["baby","Bebê",828,270,"l"],["mulher","Mulher",790,224,"l"],["homem","Homem",808,178,"l"]].forEach(e=>{
+    const g=document.createElementNS(SVGNS,"g");g.setAttribute("class","mzB");
+    let tx=e[2],ty=e[3],anc="middle",dx=e[2],dy=e[3];
+    if(e[4]==="r"){tx=e[2]+16;ty=e[3]+7;anc="start";dx=e[2]}else if(e[4]==="l"){tx=e[2]-16;ty=e[3]+7;anc="end"}else if(e[4]==="c"){tx=e[2];ty=e[3]-18;dx=e[2];dy=e[3]}else{tx=e[2];ty=e[3]+34;dy=e[3]-0}
+    g.innerHTML='<circle cx="'+dx+'" cy="'+dy+'" r="7" fill="#9a9aaa"/><text x="'+tx+'" y="'+ty+'" text-anchor="'+anc+'" font-size="22" fill="#4a4a58" font-weight="600">'+e[1]+'</text><rect x="'+(anc==="end"?tx-110:(anc==="start"?tx-30:tx-70))+'" y="'+(ty-30)+'" width="140" height="48" fill="transparent"/>';
+    svg.appendChild(g);g.addEventListener("pointerup",()=>mzEfeito(e[0]));D.ef[e[0]]={g,c:g.querySelector("circle"),t:g.querySelector("text")}});
+  // botões
+  D.b={};
+  D.b.mon=mzSvgBtn(svg,598,408,124,82,[{s:"MIC",t:22},{s:"MONITOR",t:22}],{clique:()=>mzMonitor()});
+  D.b.gate=mzSvgBtn(svg,734,408,124,82,[{s:"GATE",t:26}],{clique:()=>mzGateToggle()});
+  D.b.eq=mzSvgBtn(svg,870,408,124,82,[{s:"EQ",t:28}],{clique:()=>mzEqCiclo()});
+  D.b.setup=mzSvgBtn(svg,1006,408,124,82,[{s:"⚙",t:30},{s:"SETUP",t:20}],{clique:()=>mzSetup(true)});
+  D.am=[];["A","B","C","D"].forEach((l,i)=>{const b=mzSvgBtn(svg,590+i*136,516,124,92,[{s:"CUSTOM",t:15,c:"#6a5a96"},{s:l,t:34}],{clique:()=>mzAmostraTocar(i),seg:on=>mzAmostraGravar(i,on),segMs:420});D.am.push(b)});
+  D.eqi=[];[[1150,380],[1134,418],[1158,456]].forEach(p=>{const c=document.createElementNS(SVGNS,"circle");c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);c.setAttribute("r",8);c.setAttribute("fill","#bdbdcc");svg.appendChild(c);D.eqi.push(c)});
+  D.msg=mzSvgTxt(svg,632,700,"",19,"#b3262e","middle","600");
+  MZ.dev=D}
+function mzLeds(arr,n,cores){const k=Math.round(Math.max(0,Math.min(1,n))*arr.length);arr.forEach((r,i)=>r.setAttribute("fill",i<k?cores(i):"#cfcfda"))}
+async function mzGateToggle(){const e=MZ.est;if(!e)return;const j=await post("/api/mesa/set",{gate:e.cfg.gate?0:Math.abs(e.cfg.gate_ult||40)});mzErro(j);mzEstado()}
+async function mzEqCiclo(){const e=MZ.est;if(!e)return;const n=((e.cfg.eq||0)+1)%4;const j=await post("/api/mesa/set",{eq:n});mzErro(j);toast(["EQ desligado","EQ: voz clara","EQ: voz quente","EQ: rádio"][n],1400);mzEstado()}
+async function mzAmostraTocar(i){const e=MZ.est;if(e&&e.amostras&&!e.amostras[i].tem){toast("Vazio: segure o botão pra gravar (até 15 s)",2200);return}const j=await post("/api/mesa/amostra",{slot:i,acao:"tocar"});mzErro(j)}
+async function mzAmostraGravar(i,on){
+  if(on){const j=await post("/api/mesa/amostra",{slot:i,acao:"gravar_ini"});if(j.erro){mzErro(j);return}MZ.grav=i;toast("🔴 Gravando "+"ABCD"[i]+"… solte pra salvar",15000);mzDevAtualizar(MZ.est)}
+  else{MZ.grav=-1;const j=await post("/api/mesa/amostra",{slot:i,acao:"gravar_fim"});if(j.salvou)toast("Salvo em "+"ABCD"[i]+" ("+j.seg+" s)",1800);else toast("Muito curto, não salvou",1500);mzEstado()}}
+function mzAmostrasUI(j){
+  const box=$("#mzAmostras");if(!box)return;if(!box.children.length){for(let i=0;i<4;i++){const b=document.createElement("button");b.className="btn ghost";b.dataset.i=i;let t0=0,seg=false,tm=null;
+    b.addEventListener("pointerdown",e=>{t0=Date.now();seg=false;tm=setTimeout(()=>{seg=true;mzAmostraGravar(i,true)},420)});
+    const fim=c=>{clearTimeout(tm);if(seg){mzAmostraGravar(i,false);seg=false;return}if(!c)mzAmostraTocar(i)};
+    b.addEventListener("pointerup",()=>fim(false));b.addEventListener("pointercancel",()=>fim(true));box.appendChild(b)}}
+  [...box.children].forEach((b,i)=>{const a=(j.amostras||[])[i]||{};b.textContent="Custom "+"ABCD"[i]+(a.tem?" • "+a.seg+" s":" • vazio");b.classList.toggle("on",!!a.tem)})}
+function mzDevAtualizar(j){
+  const D=MZ.dev;if(!D||!j)return;const v=j.vol||{},K=D.k,livre=Date.now()-MZ.ultInt>1800;
+  if(livre){K.game.set(j.cfg.balanco);K.game.desativar(!j.pycaw);
+    [["out","saida"],["mic","mic"],["aux","aux"]].forEach(p=>{const x=v[p[1]];if(x){K[p[0]].desativar(false);K[p[0]].set(x.v)}else K[p[0]].desativar(true)})}
+  K.out.mudo(v.saida&&v.saida.mudo);K.mic.mudo(v.mic&&v.mic.mudo);K.aux.mudo(v.aux&&v.aux.mudo);
+  D.pilula.setAttribute("fill",(v.mic&&v.mic.mudo)?"#ff3347":"#e5e5ec");
+  const lig=j.motor.ligado;D.vc.querySelector("#mzVcR").setAttribute("stroke",lig?"#9b5cff":"#2c2c34");D.vc.setAttribute("filter",lig?"url(#mzGlow)":"");
+  Object.keys(D.ef).forEach(k=>{const on=lig&&j.cfg.efeito===k,x=D.ef[k];x.c.setAttribute("fill",on?"#8a3dff":"#9a9aaa");x.c.setAttribute("r",on?9:7);x.c.setAttribute("filter",on?"url(#mzGlow)":"");x.t.setAttribute("fill",on?"#6b21d6":"#4a4a58")});
+  D.b.mon.on(!!j.cfg.monitor);D.b.gate.on(!!j.cfg.gate);D.b.eq.on((j.cfg.eq||0)>0);D.b.setup.on(false);
+  D.b.eq.texto(0,["EQ","EQ 1","EQ 2","EQ 3"][j.cfg.eq||0]);
+  (j.amostras||[]).forEach((a,i)=>{D.am[i].on(!!a.tem&&false);D.am[i].flash(MZ.grav===i||j.gravando===i);D.am[i].ts[0].textContent=a.tem?"CUSTOM •":"CUSTOM"});
+  D.eqi.forEach((x,i)=>{const on=(j.cfg.eq||0)===i+1;x.setAttribute("fill",on?"#8a3dff":"#bdbdcc");x.setAttribute("filter",on?"url(#mzGlow)":"")});
+  D.msg.textContent=j.motor.erro?("⚠ "+j.motor.erro.slice(0,90)):((!j.pyaudio||!j.numpy)?"⚠ faltam bibliotecas (PyAudioWPatch/numpy)":"")}
+
+/* ===== DECK (estilo Stream Deck) ===== */
+const DK={deck:null,pilha:[],pagina:0,edit:false,est:{},timer:null,ed:null,mover:null,tx:0,ty:0};
+let dkAltCorMexeu=false;
+const DK_CAT=[
+ ["Microfone e áudio",[["mic_mudo","Mutar/desmutar microfone"],["saida_mudo","Mutar/desmutar som do PC"],["monitor","Monitorar microfone"],["gate","Portão de ruído (liga/desliga)"],["eq","EQ do microfone"],["balanco","Game ⇄ Chat (posição)"],["amostra","Tocar amostra Custom A–D"]]],
+ ["Voice changer",[["voz","Voice changer / efeito"]]],
+ ["Mídia",[["midia","Mídia e volume"]]],
+ ["Abrir",[["abrir","Abrir programa"],["pasta","Abrir pasta do PC"],["url","Abrir site"],["comando","Comando (CMD)"]]],
+ ["Teclado",[["atalho","Atalho de teclado"],["texto","Digitar texto"]]],
+ ["Sistema",[["sistema","Bloquear / dormir / monitores"],["info","Informação ao vivo (CPU, RAM, hora)"]]],
+ ["Stream Deck",[["deck_pasta","Pasta"],["deck_pagina","Trocar de página"],["deck_perfil","Trocar de perfil"],["multi","Multi Action (várias ações)"]]]];
+const DK_SUG={mic_mudo:["🎙️","Mic"],saida_mudo:["🔊","Mudo PC"],monitor:["🎧","Monitor"],gate:["🚪","Gate"],eq:["🎚️","EQ"],balanco:["⚖️","Game⇄Chat"],amostra:["🔔","Amostra"],voz:["🎛️","Voz"],midia:["⏯️","Mídia"],abrir:["🚀","Abrir"],pasta:["📁","Pasta"],url:["🌐","Site"],comando:["💻","CMD"],atalho:["⌨️","Atalho"],texto:["📝","Texto"],sistema:["🔒","Bloquear"],info:["","CPU"],deck_pasta:["📂","Pasta"],deck_pagina:["📄","Página"],deck_perfil:["👤","Perfil"],multi:["⚡","Multi"]};
+const DK_ALT={mic_mudo:{icone:"🔇",titulo:"Mic mudo",cor:"#a31515"},saida_mudo:{icone:"🔇",titulo:"PC mudo",cor:"#a31515"},monitor:{cor:"#0a5cc0"},voz:{cor:"#6b21d6"},gate:{cor:"#6b21d6"},eq:{cor:"#6b21d6"},balanco:{cor:"#6b21d6"}};
+const DK_EMOJIS=["🎙️","🎧","🔇","🔊","⏯️","⏭️","⏮️","🎭","🤖","👹","📢","🎤","💬","🎮","🎵","📺","🌐","📁","🖥️","⌨️","🔒","⚡","⭐","🔥","❤️","💡","📷","🎬","📝","☕"];
+const DK_CORES=["#1b1b22","#a31515","#c2410c","#a16207","#15803d","#0f766e","#0a5cc0","#6b21d6","#a21caf","#be123c"];
+function dkPerfil(){return DK.deck.perfis[DK.deck.perfil]}
+function dkPaginas(){return dkPerfil().telas.filter(t=>!t.pasta)}
+function dkTelaAtual(){const p=dkPerfil();if(DK.pilha.length){const t=p.telas.find(x=>x.id===DK.pilha[DK.pilha.length-1]);if(t)return t;DK.pilha=[]}const pg=dkPaginas();if(DK.pagina>=pg.length)DK.pagina=0;return pg[DK.pagina]}
+function dkDim(){const l=DK.deck.layout.split("x");return[+l[0],+l[1]]}
+function dkInfo(k){const e=DK.est||{};if(k==="cpu")return e.cpu!=null?e.cpu+"%":"—";if(k==="ram")return e.ram!=null?e.ram+"%":"—";if(k==="hora")return e.hora||"—";if(k==="data")return e.data||"—";return"—"}
+function dkAtivo(a){const e=DK.est||{};if(!a)return false;
+  if(a.tipo==="mic_mudo")return e.mic_mudo===true;if(a.tipo==="saida_mudo")return e.saida_mudo===true;if(a.tipo==="monitor")return e.monitor===true;if(a.tipo==="gate")return e.gate===true;
+  if(a.tipo==="eq"){const n=a.valor===""||a.valor==="next"?null:parseInt(a.valor,10);return n==null?(e.eq>0):e.eq===n}
+  if(a.tipo==="balanco")return e.balanco===parseInt(a.valor,10);
+  if(a.tipo==="voz"){const v=e.voz;if(!v)return false;if(a.valor==="toggle")return v.ligado===true;if(!a.valor||a.valor==="off"||a.valor==="normal")return false;return v.ligado===true&&v.efeito===a.valor}
   return false}
-function dkMarcar(){const pg=DK.cfg&&DK.cfg.paginas[DK.pag];if(!pg)return;[...$("#dkGrid").children].forEach(el=>{const i=el.dataset.i;if(i===undefined)return;el.classList.toggle("on",dkAtivo(pg.botoes[+i]))})}
+function dkVisual(b){
+  const a=b.acao||{};const v={icone:b.icone||"",titulo:b.titulo||"",cor:b.cor||"#1b1b22",mostrar:b.mostrar_titulo!==false};
+  if(a.tipo==="info"){v.icone=dkInfo(a.valor);v.info=true;if(!v.titulo)v.titulo={cpu:"CPU",ram:"RAM",hora:"Hora",data:"Data"}[a.valor]||""}
+  v.ativo=dkAtivo(a);
+  if(v.ativo){const alt=b.alt||DK_ALT[a.tipo];if(alt){if(alt.icone)v.icone=alt.icone;if(alt.titulo)v.titulo=alt.titulo;if(alt.cor)v.cor=alt.cor}}
+  return v}
+function dkPintarTecla(el,v){
+  el.style.setProperty("--k",v.cor);el.classList.toggle("ativo",!!v.ativo);
+  el.innerHTML='<span class="dkI'+(v.info?" info":"")+'">'+esc(v.icone)+'</span>'+(v.mostrar&&v.titulo?'<span class="dkT">'+esc(v.titulo)+'</span>':'')}
 function dkDesenhar(){
-  if(!DK.cfg)return;const cfg=DK.cfg;
-  const ps=$("#dkPaginas");ps.innerHTML="";cfg.paginas.forEach((p,i)=>{const b=document.createElement("button");b.className="btn mini"+(i===DK.pag?" on":"");b.textContent=p.nome;b.onclick=()=>{DK.pag=i;dkDesenhar()};ps.appendChild(b)});
-  const g=$("#dkGrid");g.innerHTML="";g.style.gridTemplateColumns="repeat("+cfg.colunas+",1fr)";g.classList.toggle("edit",DK.edit);
-  const pg=cfg.paginas[DK.pag];
-  pg.botoes.forEach((b,i)=>{const el=document.createElement("button");el.className="dkBtn";el.dataset.i=i;el.style.setProperty("--c",b.cor||"#2a2a38");
-    el.innerHTML='<span class="dkIco"></span><span class="dkRot"></span>';el.querySelector(".dkIco").textContent=b.icone||"";el.querySelector(".dkRot").textContent=b.rotulo||"";
-    el.onclick=()=>dkClique(i);g.appendChild(el)});
-  if(DK.edit&&pg.botoes.length<36){const a=document.createElement("button");a.className="dkBtn add";a.textContent="+";a.onclick=()=>dkAbrirEditor(-1);g.appendChild(a)}
-  if(!pg.botoes.length&&!DK.edit){const h=document.createElement("div");h.className="hint";h.style.gridColumn="1/-1";h.textContent="Página vazia. Toque em Editar pra adicionar botões.";g.appendChild(h)}
-  $("#dkEdBar").classList.toggle("hid",!DK.edit);$("#dkEditBtn").textContent=DK.edit?"✔ Pronto":"✏️ Editar";$("#dkEditBtn").classList.toggle("on",DK.edit);$("#dkCols").value=String(cfg.colunas);
-  dkMarcar()}
-async function dkCarregar(){const j=await get("/api/deck");if(j.erro||!j.deck)return;DK.cfg=j.deck;if(DK.pag>=DK.cfg.paginas.length)DK.pag=0;dkDesenhar()}
+  if(!DK.deck)return;const [c,r]=dkDim(),t=dkTelaAtual(),perfil=dkPerfil();
+  const ps=$("#dkPerfis");ps.innerHTML="";DK.deck.perfis.forEach((p,i)=>{const b=document.createElement("button");b.className="btn mini"+(i===DK.deck.perfil?" on":"");b.textContent=p.nome;b.onclick=()=>{DK.deck.perfil=i;DK.pilha=[];DK.pagina=0;try{localStorage.setItem("rotacontrol_deck_perfil",String(i))}catch(e){}dkDesenhar()};ps.appendChild(b)});
+  const dev=$("#dkDev");dev.style.setProperty("--c",c);dev.style.setProperty("--r",r);
+  const cam=$("#dkCam");if(t.pasta){cam.classList.remove("hid");cam.textContent="📂 "+perfil.nome+" › "+t.nome}else cam.classList.add("hid");
+  const g=$("#dkGrid");g.innerHTML="";g.style.setProperty("--c",c);g.classList.toggle("edit",DK.edit);
+  for(let i=0;i<c*r;i++){
+    const el=document.createElement("button");el.className="dkKey";el.dataset.s=i;
+    if(t.pasta&&i===0){el.classList.add("voltar");el.innerHTML='<span class="dkI">⬅️</span><span class="dkT">Voltar</span>'}
+    else{const b=t.slots[String(i)];if(b){dkPintarTecla(el,dkVisual(b))}else el.classList.add("vazio")}
+    if(DK.mover&&DK.mover.tela===t.id&&DK.mover.slot===i)el.classList.add("mover");
+    el.onclick=()=>dkTecla(i);g.appendChild(el)}
+  const pt=$("#dkPontos");pt.innerHTML="";const pg=dkPaginas();
+  if(pg.length>1&&!t.pasta)pg.forEach((x,i)=>{const d=document.createElement("i");d.className=i===DK.pagina?"on":"";d.title=x.nome;d.onclick=()=>{DK.pagina=i;dkDesenhar()};pt.appendChild(d)});
+  $("#dkEdBar").classList.toggle("hid",!DK.edit);$("#dkEditBtn").textContent=DK.edit?"✔ Pronto":"✏️ Editar";$("#dkEditBtn").classList.toggle("on",DK.edit);$("#dkLayout").value=DK.deck.layout}
+function dkMarcar(){
+  if(!DK.deck)return;const t=dkTelaAtual();[...$("#dkGrid").children].forEach(el=>{const b=t.slots[el.dataset.s];if(!b||el.classList.contains("voltar"))return;dkPintarTecla(el,dkVisual(b))})}
+async function dkCarregar(){const j=await get("/api/deck");if(j.erro||!j.deck)return;DK.deck=j.deck;try{const p=parseInt(localStorage.getItem("rotacontrol_deck_perfil"),10);if(p>=0&&p<DK.deck.perfis.length)DK.deck.perfil=p}catch(e){}dkDesenhar()}
 async function dkEstado(){const j=await get("/api/deck/estado");if(j.erro)return;DK.est=j;dkMarcar()}
-function dkIniciar(){dkPararPoll();dkCarregar().then(dkEstado);DK.timer=setInterval(()=>{if(!document.hidden&&ABA_ATUAL==="deck")dkEstado()},2000)}
+function dkIniciar(){dkPararPoll();dkCarregar().then(dkEstado);DK.timer=setInterval(()=>{if(!document.hidden&&ABA_ATUAL==="deck"&&!DK.ed)dkEstado()},1500)}
 function dkPararPoll(){if(DK.timer){clearInterval(DK.timer);DK.timer=null}}
-function dkParar(){dkPararPoll();DK.edit=false}
-function dkEditar(){DK.edit=!DK.edit;dkDesenhar()}
-async function dkClique(i){
-  const b=DK.cfg.paginas[DK.pag].botoes[i];if(DK.edit){dkAbrirEditor(i);return}
-  try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
-  if(b.tipo==="pagina"){const n=parseInt(b.valor,10);if(n>=0&&n<DK.cfg.paginas.length){DK.pag=n;dkDesenhar()}return}
-  const j=await post("/api/deck/exec",{pagina:DK.pag,idx:i});if(j.erro)toast("Erro: "+j.erro,2600);else dkEstado()}
-async function dkSalvarTudo(){const j=await post("/api/deck/salvar",{deck:DK.cfg});if(j.erro){toast("Erro: "+j.erro,2600);await dkCarregar();return}DK.cfg=j.deck;if(DK.pag>=DK.cfg.paginas.length)DK.pag=0;dkDesenhar();dkEstado()}
+function dkParar(){dkPararPoll();DK.edit=false;DK.mover=null}
+function dkEditar(){DK.edit=!DK.edit;DK.mover=null;dkDesenhar()}
+function dkVibrar(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}}
+async function dkTecla(i){
+  if(!DK.deck)return;const t=dkTelaAtual();
+  if(DK.mover){const m=DK.mover;DK.mover=null;if(m.tela===t.id&&m.slot!==i&&!(t.pasta&&i===0)){const a=String(m.slot),b=String(i),x=t.slots[a],y=t.slots[b];if(x)t.slots[b]=x;else delete t.slots[b];if(y)t.slots[a]=y;else delete t.slots[a];await dkSalvarTudo();return}dkDesenhar();return}
+  if(t.pasta&&i===0){if(!DK.edit){DK.pilha.pop();dkDesenhar()}return}
+  const b=t.slots[String(i)];
+  if(DK.edit){dkAbrirEditor(i);return}
+  if(!b)return;const a=b.acao||{};dkVibrar();
+  const el=$("#dkGrid").children[i];if(el){el.classList.add("press");setTimeout(()=>el.classList.remove("press"),140)}
+  if(a.tipo==="deck_pasta"){if(dkPerfil().telas.some(x=>x.id===a.valor)){DK.pilha.push(a.valor);dkDesenhar()}return}
+  if(a.tipo==="deck_pagina"){const pg=dkPaginas();let n=DK.pagina;if(a.valor==="prox")n=(n+1)%pg.length;else if(a.valor==="ant")n=(n-1+pg.length)%pg.length;else{const k=parseInt(a.valor,10);if(k>=0&&k<pg.length)n=k}DK.pilha=[];DK.pagina=n;dkDesenhar();return}
+  if(a.tipo==="deck_perfil"){const n=parseInt(a.valor,10);if(n>=0&&n<DK.deck.perfis.length){DK.deck.perfil=n;DK.pilha=[];DK.pagina=0;dkDesenhar()}return}
+  if(a.tipo==="info"||a.tipo==="nada")return;
+  const j=await post("/api/deck/exec",{perfil:DK.deck.perfil,tela:t.id,slot:i});
+  if(j.erro)toast("Erro: "+j.erro,2600);else dkEstado()}
+(function(){const g=document.getElementById("dkGrid");if(!g)return;
+  g.addEventListener("touchstart",e=>{const t=e.touches[0];DK.tx=t.clientX;DK.ty=t.clientY},{passive:true});
+  g.addEventListener("touchend",e=>{if(!DK.deck||DK.edit||DK.pilha.length)return;const t=e.changedTouches[0],dx=t.clientX-DK.tx,dy=t.clientY-DK.ty,pg=dkPaginas();if(pg.length<2||Math.abs(dx)<70||Math.abs(dy)>45)return;DK.pagina=(DK.pagina+(dx<0?1:-1)+pg.length)%pg.length;dkDesenhar()},{passive:true})})();
+async function dkSalvarTudo(){const j=await post("/api/deck/salvar",{deck:DK.deck});if(j.erro){toast("Erro: "+j.erro,2600);await dkCarregar();return}const p=DK.deck.perfil;DK.deck=j.deck;DK.deck.perfil=Math.min(p,DK.deck.perfis.length-1);dkDesenhar();dkEstado()}
+/* --- editor de tecla --- */
+function dkValorHtml(tipo,valor,passo){
+  const sel=(o,v)=>'<select class="vInp">'+o.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?" selected":"")+'>'+esc(x[1])+'</option>').join("")+'</select>';
+  const efs=[["toggle","Ligar / desligar voice changer"],["off","Desligar (voz normal)"]].concat(MZ.efeitos.filter(e=>e[0]!=="normal").map(e=>[e[0],e[1]+" "+e[2]]));
+  if(tipo==="midia")return sel([["play","Play / Pause"],["next","Próxima"],["prev","Anterior"],["vol_up","Volume +"],["vol_down","Volume −"],["mute","Mudo do PC"]],valor);
+  if(tipo==="voz")return sel(efs,valor||"toggle");
+  if(tipo==="sistema")return sel([["bloquear","Bloquear PC"],["dormir","Dormir"],["monitores_off","Desligar monitores"]],valor||"bloquear");
+  if(tipo==="info")return sel([["cpu","CPU (%)"],["ram","RAM (%)"],["hora","Hora"],["data","Data"]],valor||"cpu");
+  if(tipo==="eq")return sel([["next","Trocar (cicla os modos)"],["0","Desligado"],["1","Voz clara"],["2","Voz quente"],["3","Rádio"]],valor||"next");
+  if(tipo==="balanco")return sel([["0","Só game"],["25","Mais game"],["50","Centro"],["75","Mais chat"],["100","Só chat"]],valor||"50");
+  if(tipo==="amostra")return sel([["0","Custom A"],["1","Custom B"],["2","Custom C"],["3","Custom D"]],valor||"0");
+  if(tipo==="espera")return '<input type="number" class="vInp" min="0" max="10000" step="100" placeholder="milissegundos" value="'+esc(valor||"500")+'">';
+  if(tipo==="deck_pasta"){const fs=dkPerfil().telas.filter(t=>t.pasta).map(t=>[t.id,"📂 "+t.nome]);return sel([["__nova","+ Criar nova pasta"]].concat(fs),valor&&valor!=="__nova"?valor:(fs.length&&valor?valor:"__nova"))}
+  if(tipo==="deck_pagina"){const pg=dkPaginas().map((t,i)=>[String(i),"Ir para: "+t.nome]);return sel([["prox","Próxima página"],["ant","Página anterior"]].concat(pg),valor||"prox")}
+  if(tipo==="deck_perfil")return sel(DK.deck.perfis.map((p,i)=>[String(i),p.nome]),valor||"0");
+  if(["mic_mudo","saida_mudo","monitor","gate","multi","nada"].indexOf(tipo)>=0)return"";
+  const ph={abrir:"notepad.exe ou C:\\Programas\\app.exe",pasta:"C:\\Users\\voce\\Downloads",url:"youtube.com",comando:"comando do CMD",atalho:"ctrl+shift+m",texto:"texto que será digitado no PC"}[tipo]||"";
+  return '<input type="text" class="vInp" maxlength="500" placeholder="'+esc(ph)+'" value="'+esc(valor||"")+'">'}
+function dkAcaoOpts(sel){return DK_CAT.map(g=>'<optgroup label="'+esc(g[0])+'">'+g[1].map(a=>'<option value="'+a[0]+'"'+(a[0]===sel?" selected":"")+'>'+esc(a[1])+'</option>').join("")+'</optgroup>').join("")}
 function dkAbrirEditor(i){
-  const pg=DK.cfg.paginas[DK.pag],novo=i<0;
-  const b=novo?{rotulo:"",icone:"⭐",cor:"#2a2a38",tipo:"atalho",valor:""}:Object.assign({},pg.botoes[i]);
-  DK.ed={i,novo};$("#dkEdTitulo").textContent=novo?"Novo botão":"Editar botão";
-  $("#dkEdRotulo").value=b.rotulo;$("#dkEdIcone").value=b.icone;$("#dkEdCor").value=b.cor;
-  const st=$("#dkEdTipo");st.innerHTML=DK_TIPOS.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join("");st.value=b.tipo;
-  dkEdTipoMudou(b.valor);
-  $("#dkEdMover").classList.toggle("hid",novo);$("#dkModal").classList.remove("hid")}
-function dkFecharEditor(){$("#dkModal").classList.add("hid");DK.ed=null}
-function dkEdTipoMudou(ini){
-  const t=$("#dkEdTipo").value,box=$("#dkEdValorBox");let h="";
-  const sel=o=>'<select id="dkEdValor">'+o.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join("")+'</select>';
-  if(t==="midia")h=sel([["play","Play / Pause"],["next","Próxima"],["prev","Anterior"],["vol_up","Volume +"],["vol_down","Volume −"],["mute","Mudo do PC"]]);
-  else if(t==="voz")h=sel([["off","Desligar (voz normal)"]].concat(MZ.efeitos.filter(e=>e[0]!=="normal").map(e=>[e[0],e[1]+" "+e[2]])));
-  else if(t==="sistema")h=sel([["bloquear","Bloquear PC"],["dormir","Dormir"],["monitores_off","Desligar monitores"]]);
-  else if(t==="pagina")h=sel(DK.cfg.paginas.map((p,k)=>[String(k),p.nome]));
-  else if(t==="mic_mudo"||t==="saida_mudo"||t==="monitor")h='<div class="hint">Sem configuração: o botão liga/desliga e acende quando ativo.</div>';
-  else h='<input type="text" id="dkEdValor" maxlength="500" placeholder="'+esc(DK_DICAS[t]||"")+'">';
-  box.innerHTML=h;$("#dkEdValorLbl").classList.toggle("hid",!$("#dkEdValor"));
-  const v=$("#dkEdValor");if(v&&ini!=null&&ini!=="")v.value=ini}
+  const t=dkTelaAtual(),b0=t.slots[String(i)];
+  const b=JSON.parse(JSON.stringify(b0||{titulo:"",icone:"",cor:"#1b1b22",mostrar_titulo:true,acao:{tipo:"mic_mudo",valor:""}}));
+  DK.ed={slot:i,tela:t.id,novo:!b0,b};dkAltCorMexeu=!!(b.alt&&b.alt.cor);
+  $("#dkEdTitulo").textContent=b0?"Editar tecla":"Nova tecla";
+  $("#dkEdAcao").innerHTML=dkAcaoOpts(b.acao.tipo);
+  $("#dkEdTit").value=b.titulo;$("#dkEdMostrar").checked=b.mostrar_titulo!==false;$("#dkEdIcone").value=b.icone;$("#dkEdCor").value=b.cor||"#1b1b22";
+  const al=b.alt||{};$("#dkAltTit").value=al.titulo||"";$("#dkAltIcone").value=al.icone||"";$("#dkAltCor").value=al.cor||"#6b21d6";$("#dkEdAltBox").open=!!b.alt;
+  $("#dkEmojis").innerHTML=DK_EMOJIS.map(e=>'<button type="button">'+e+'</button>').join("");[...$("#dkEmojis").children].forEach(x=>x.onclick=()=>{$("#dkEdIcone").value=x.textContent;dkEdPrev()});
+  $("#dkCores").innerHTML="";DK_CORES.forEach(c=>{const x=document.createElement("button");x.type="button";x.style.background=c;x.onclick=()=>{$("#dkEdCor").value=c;dkEdPrev()};$("#dkCores").appendChild(x)});
+  $("#dkEdExtra").classList.toggle("hid",!b0);
+  dkEdMontarValor(b.acao);dkEdPrev();$("#dkModal").classList.remove("hid")}
+function dkEdMontarValor(a){
+  const tipo=$("#dkEdAcao").value;$("#dkEdValorBox").innerHTML=dkValorHtml(tipo,a&&a.tipo===tipo?a.valor:"");
+  const multi=tipo==="multi";$("#dkEdPassos").classList.toggle("hid",!multi);
+  if(multi){$("#dkEdPassosLista").innerHTML="";((a&&a.tipo==="multi"&&a.passos)||[]).forEach(p=>dkAddPasso(p));}
+  $("#dkEdAltBox").classList.toggle("hid",["info","multi","deck_pasta","deck_pagina","deck_perfil","abrir","pasta","url","comando","atalho","texto","sistema","midia"].indexOf(tipo)>=0)}
+function dkEdAcaoMudou(){
+  const tipo=$("#dkEdAcao").value,s=DK_SUG[tipo]||["",""];
+  if(!$("#dkEdTit").value||Object.values(DK_SUG).some(x=>x[1]===$("#dkEdTit").value))$("#dkEdTit").value=s[1];
+  if(!$("#dkEdIcone").value||Object.values(DK_SUG).some(x=>x[0]===$("#dkEdIcone").value))$("#dkEdIcone").value=s[0];
+  dkEdMontarValor(null);dkEdPrev()}
+function dkAddPasso(p){
+  const tipos=[];DK_CAT.forEach(g=>g[1].forEach(a=>{if(["info","multi","deck_pasta","deck_pagina","deck_perfil"].indexOf(a[0])<0)tipos.push(a)}));tipos.push(["espera","⏱ Esperar (ms)"]);
+  const d=document.createElement("div");d.className="dkPasso";
+  d.innerHTML='<select class="pTipo">'+tipos.map(a=>'<option value="'+a[0]+'">'+esc(a[1])+'</option>').join("")+'</select><div class="pVal"></div><button type="button" class="btn mini red">✕</button>';
+  const st=d.querySelector(".pTipo"),pv=d.querySelector(".pVal");st.value=p&&p.tipo||"atalho";
+  const montar=v=>{pv.innerHTML=dkValorHtml(st.value,v)};montar(p?p.valor:"");st.onchange=()=>montar("");
+  d.querySelector("button").onclick=()=>d.remove();$("#dkEdPassosLista").appendChild(d)}
+function dkEdLer(){
+  const e=DK.ed,b=e.b,tipo=$("#dkEdAcao").value,v=$("#dkEdValorBox .vInp");
+  b.titulo=$("#dkEdTit").value.trim();b.mostrar_titulo=$("#dkEdMostrar").checked;b.icone=$("#dkEdIcone").value.trim();b.cor=$("#dkEdCor").value;
+  b.acao={tipo,valor:v?v.value.trim():""};
+  if(tipo==="multi")b.acao.passos=[...$("#dkEdPassosLista").children].map(d=>{const i=d.querySelector(".pVal .vInp");return{tipo:d.querySelector(".pTipo").value,valor:i?i.value.trim():""}});
+  const at=$("#dkAltTit").value.trim(),ai=$("#dkAltIcone").value.trim();
+  if(at||ai||dkAltCorMexeu)b.alt={titulo:at,icone:ai,cor:$("#dkAltCor").value};else delete b.alt;
+  return b}
+function dkEdPrev(){if(!DK.ed)return;const b=JSON.parse(JSON.stringify(dkEdLer()));const el=$("#dkPrevKey");dkPintarTecla(el,dkVisual(b))}
 async function dkEdSalvar(){
-  const e=DK.ed;if(!e)return;const v=$("#dkEdValor");
-  const b={rotulo:$("#dkEdRotulo").value.trim(),icone:$("#dkEdIcone").value.trim(),cor:$("#dkEdCor").value,tipo:$("#dkEdTipo").value,valor:v?v.value.trim():""};
-  if(["abrir","pasta","url","comando","atalho","texto"].indexOf(b.tipo)>=0&&!b.valor){toast("Preencha o campo");return}
-  if(!b.rotulo&&!b.icone){toast("Dê um nome ou ícone");return}
-  const pg=DK.cfg.paginas[DK.pag];if(e.novo)pg.botoes.push(b);else pg.botoes[e.i]=b;
-  dkFecharEditor();await dkSalvarTudo()}
-async function dkEdMover(d){const e=DK.ed;if(!e||e.novo)return;const bs=DK.cfg.paginas[DK.pag].botoes,j=e.i+d;if(j<0||j>=bs.length)return;const t=bs[e.i];bs[e.i]=bs[j];bs[j]=t;dkFecharEditor();await dkSalvarTudo()}
-async function dkEdExcluir(){const e=DK.ed;if(!e||e.novo)return;if(!confirm("Excluir este botão?"))return;DK.cfg.paginas[DK.pag].botoes.splice(e.i,1);dkFecharEditor();await dkSalvarTudo()}
-async function dkNovaPagina(){const n=prompt("Nome da página:");if(!n||!n.trim())return;if(DK.cfg.paginas.length>=8){toast("Máximo de 8 páginas");return}DK.cfg.paginas.push({nome:n.trim().slice(0,24),botoes:[]});DK.pag=DK.cfg.paginas.length-1;await dkSalvarTudo()}
-async function dkRenomearPagina(){const n=prompt("Novo nome da página:",DK.cfg.paginas[DK.pag].nome);if(!n||!n.trim())return;DK.cfg.paginas[DK.pag].nome=n.trim().slice(0,24);await dkSalvarTudo()}
-async function dkExcluirPagina(){if(DK.cfg.paginas.length<2){toast("Precisa ter ao menos uma página");return}if(!confirm("Excluir a página \""+DK.cfg.paginas[DK.pag].nome+"\" e todos os botões dela?"))return;DK.cfg.paginas.splice(DK.pag,1);DK.pag=0;await dkSalvarTudo()}
-async function dkColunas(v){DK.cfg.colunas=parseInt(v,10)||4;await dkSalvarTudo()}
+  const e=DK.ed;if(!e)return;const b=dkEdLer(),a=b.acao,t=dkPerfil().telas.find(x=>x.id===e.tela);
+  if(["abrir","pasta","url","comando","atalho","texto"].indexOf(a.tipo)>=0&&!a.valor){toast("Preencha o campo");return}
+  if(a.tipo==="multi"&&!(a.passos||[]).length){toast("Adicione ao menos um passo");return}
+  if(!b.titulo&&!b.icone&&a.tipo!=="info"){toast("Dê um título ou ícone");return}
+  if(a.tipo==="deck_pasta"&&(a.valor==="__nova"||!a.valor)){const id="f"+Math.random().toString(36).slice(2,8);dkPerfil().telas.push({id,nome:b.titulo||"Pasta",pasta:true,slots:{}});a.valor=id}
+  t.slots[String(e.slot)]=b;dkFecharEditor();await dkSalvarTudo()}
+function dkFecharEditor(){$("#dkModal").classList.add("hid");DK.ed=null}
+function dkEdMover(){const e=DK.ed;if(!e||e.novo)return;DK.mover={tela:e.tela,slot:e.slot};dkFecharEditor();dkDesenhar();toast("Toque na tecla de destino",3000)}
+async function dkEdLimpar(){const e=DK.ed;if(!e)return;const t=dkPerfil().telas.find(x=>x.id===e.tela);delete t.slots[String(e.slot)];dkFecharEditor();await dkSalvarTudo()}
+async function dkLayout(v){DK.deck.layout=v;await dkSalvarTudo()}
+async function dkNovaPagina(){if(dkPerfil().telas.length>=16){toast("Limite de telas atingido");return}const n=prompt("Nome da página:","Página "+(dkPaginas().length+1));if(!n||!n.trim())return;const id="p"+Math.random().toString(36).slice(2,8);dkPerfil().telas.push({id,nome:n.trim().slice(0,24),pasta:false,slots:{}});DK.pilha=[];DK.pagina=dkPaginas().length-1;await dkSalvarTudo()}
+async function dkRenomearTela(){const t=dkTelaAtual(),n=prompt("Novo nome:",t.nome);if(!n||!n.trim())return;t.nome=n.trim().slice(0,24);await dkSalvarTudo()}
+async function dkExcluirTela(){const t=dkTelaAtual(),p=dkPerfil();if(!t.pasta&&dkPaginas().length<2){toast("Precisa ter ao menos uma página");return}if(!confirm("Excluir \""+t.nome+"\" e todas as teclas dela?"))return;p.telas=p.telas.filter(x=>x.id!==t.id);DK.pilha=[];DK.pagina=0;await dkSalvarTudo()}
+async function dkNovoPerfil(){if(DK.deck.perfis.length>=6){toast("Limite de 6 perfis");return}const n=prompt("Nome do perfil (ex: Jogos, Stream):");if(!n||!n.trim())return;DK.deck.perfis.push({nome:n.trim().slice(0,24),telas:[{id:"p"+Math.random().toString(36).slice(2,8),nome:"Página 1",pasta:false,slots:{}}]});DK.deck.perfil=DK.deck.perfis.length-1;DK.pilha=[];DK.pagina=0;await dkSalvarTudo()}
+async function dkRenomearPerfil(){const p=dkPerfil(),n=prompt("Novo nome do perfil:",p.nome);if(!n||!n.trim())return;p.nome=n.trim().slice(0,24);await dkSalvarTudo()}
+async function dkExcluirPerfil(){if(DK.deck.perfis.length<2){toast("Precisa ter ao menos um perfil");return}if(!confirm("Excluir o perfil \""+dkPerfil().nome+"\"?"))return;DK.deck.perfis.splice(DK.deck.perfil,1);DK.deck.perfil=0;DK.pilha=[];DK.pagina=0;await dkSalvarTudo()}
 </script>
 </body>
 </html>
@@ -9488,6 +9805,9 @@ class _Efeitos:
         self.hp_mega = _FiltroUmPolo(450, rate, alta=True)
         self.lp_mega = _FiltroUmPolo(3300, rate)
         self.lp_mon = _FiltroUmPolo(2600, rate)
+        self.eq_hp90 = _FiltroUmPolo(90, rate, alta=True); self.eq_hp15 = _FiltroUmPolo(1500, rate, alta=True)
+        self.eq_lp5 = _FiltroUmPolo(5000, rate); self.eq_lp250 = _FiltroUmPolo(250, rate)
+        self.eq_hp3 = _FiltroUmPolo(300, rate, alta=True); self.eq_lp34 = _FiltroUmPolo(3400, rate)
         self.ana = _np.zeros(2048, dtype=_np.float32)        # janela de análise do autotune
         self.r_atual = 1.0
         self.f0_ult = 0.0
@@ -9525,6 +9845,15 @@ class _Efeitos:
                 dd = abs(nota - midi)
                 if dd < dist: dist, melhor = dd, nota
         return 440.0 * 2.0 ** ((melhor - 69) / 12.0)
+
+    def eq(self, x, modo):
+        """EQ do microfone: 1 = voz clara, 2 = voz quente (graves), 3 = rádio."""
+        x = x.astype(_np.float32, copy=False)
+        if modo == 1: y = self.eq_hp90(x) + 0.7 * self.eq_lp5(self.eq_hp15(x))
+        elif modo == 2: y = x + 0.9 * self.eq_lp250(x)
+        elif modo == 3: y = 1.5 * self.eq_lp34(self.eq_hp3(x))
+        else: return x
+        return _np.clip(y, -1.0, 1.0).astype(_np.float32)
 
     def processar(self, x, nome):
         x = x.astype(_np.float32, copy=False)
@@ -9588,11 +9917,15 @@ MESA_APPS_CHAT = ["discord.exe", "discordptb.exe", "discordcanary.exe", "teamspe
                   "whatsapp.exe", "mumble.exe", "guilded.exe"]
 MESA_PADRAO = {"chat_apps": MESA_APPS_CHAT, "mic": "", "fone": "", "cabo": "", "aux": "",
                "efeito": "normal", "monitor": False, "balanco": 50, "gate": 0,
-               "tom": 0, "escala": "cromatica", "forca": 60}
+               "tom": 0, "escala": "cromatica", "forca": 60, "eq": 0, "gate_ult": -40}
 MESA_IGNORAR = {"rotacontrol.exe"}
 
 _MESA = {"cfg": None, "ligado": False, "pico_mic": 0.0, "pico_saida": 0.0, "erro": "",
-         "reabrir": False, "saidas": [], "taxa": 0}
+         "reabrir": False, "saidas": [], "taxa": 0,
+         "amostras": [None, None, None, None], "amostras_ok": False, "tocando": [],
+         "gravando": -1, "grav_slot": -1, "grav_buf": [], "grav_rate": 0}
+_MESA_SAMP = threading.RLock()
+AMOSTRA_MAX_S = 15
 _MESA_ENG = {"thread": None, "saida_th": None, "tentou": 0.0, "lock": threading.Lock()}
 _MESA_DISP = {"t": 0.0, "v": None}
 _MESA_BASE = {}
@@ -9695,6 +10028,62 @@ def _mesa_bytes_saida(y, rate_in, rate_out, ch):
     return s.tobytes()
 
 
+
+# ---------- amostras Custom A-D (grava até 15 s do microfone e toca de volta) ----------
+def _mesa_pasta_amostras():
+    d = os.path.join(pasta_dados(), "amostras")
+    try: os.makedirs(d, exist_ok=True)
+    except Exception: pass
+    return d
+
+
+def _mesa_carregar_amostras():
+    if _MESA["amostras_ok"] or _np is None: return
+    _MESA["amostras_ok"] = True
+    for i in range(4):
+        try:
+            z = _np.load(os.path.join(_mesa_pasta_amostras(), "slot%d.npz" % i))
+            _MESA["amostras"][i] = ((z["d"].astype(_np.float32) / 32767.0), int(z["r"]))
+        except Exception: pass
+
+
+def _mesa_gravacao_fechar():
+    """Junta o que foi gravado, guarda no slot e salva no disco. Devolve a duração em segundos (0 = nada)."""
+    with _MESA_SAMP:
+        slot = _MESA["grav_slot"]; buf = list(_MESA["grav_buf"]); rate = _MESA["grav_rate"]
+        _MESA["gravando"] = -1; _MESA["grav_buf"] = []; _MESA["grav_slot"] = -1
+        if slot < 0 or not buf or not rate: return 0.0
+        d = _np.concatenate(buf)[: int(rate * AMOSTRA_MAX_S)]
+        if len(d) < rate // 5: return 0.0                 # menos de 0,2 s: ignora (foi só um toque)
+        pico = float(_np.max(_np.abs(d))) or 1.0
+        d = (d * min(3.0, 0.9 / pico)).astype(_np.float32)   # normaliza (sem exagerar)
+        _MESA["amostras"][slot] = (d, int(rate))
+        try: _np.savez(os.path.join(_mesa_pasta_amostras(), "slot%d.npz" % slot), d=(d * 32767).astype(_np.int16), r=int(rate))
+        except Exception: pass
+        return len(d) / float(rate)
+
+
+def _mesa_misturar(y, rate_in):
+    """Soma as amostras que estão tocando no bloco de saída."""
+    tocando = _MESA["tocando"]
+    if not tocando: return y
+    y = y.copy(); fim = []
+    for t in list(tocando):
+        am = _MESA["amostras"][t[0]]
+        if am is None: fim.append(t); continue
+        d, rs = am
+        n_src = max(1, int(round(len(y) * rs / float(rate_in))))
+        seg = d[t[1]: t[1] + n_src]
+        if len(seg) == 0: fim.append(t); continue
+        if len(seg) < n_src: seg = _np.concatenate([seg, _np.zeros(n_src - len(seg), dtype=_np.float32)])
+        if n_src != len(y): seg = _np.interp(_np.linspace(0, n_src - 1, len(y)), _np.arange(n_src), seg).astype(_np.float32)
+        y = y + seg
+        t[1] += n_src
+        if t[1] >= len(d): fim.append(t)
+    for t in fim:
+        if t in tocando: tocando.remove(t)
+    return _np.clip(y, -1.0, 1.0)
+
 # ---------- motor: microfone -> efeito -> cabo virtual / fone ----------
 def _mesa_fechar_st(st):
     try:
@@ -9745,13 +10134,18 @@ def _mesa_motor():
                 if len(a) == 0: continue
                 pico = float(_np.max(_np.abs(a)))
                 _MESA["pico_mic"] = max(pico, _MESA["pico_mic"] * 0.86)
+                if _MESA["gravando"] >= 0:
+                    _MESA["grav_rate"] = rate_in; _MESA["grav_buf"].append(a.copy())
+                    if sum(len(x) for x in _MESA["grav_buf"]) >= rate_in * AMOSTRA_MAX_S: _mesa_gravacao_fechar()
                 if not outs: continue
                 ef.tom = int(cfg["tom"]) % 12; ef.escala = cfg["escala"]; ef.forca = max(0.0, min(1.0, float(cfg["forca"]) / 100.0))
                 y = ef.processar(a, cfg["efeito"]) if _MESA["ligado"] else a
+                if int(cfg["eq"]): y = ef.eq(y, int(cfg["eq"]))
                 gate = float(cfg["gate"])
                 if gate < 0:
                     g_novo = 1.0 if pico >= 10.0 ** (gate / 20.0) else 0.0
                     y = y * _np.linspace(g_ant, g_novo, len(y), dtype=_np.float32); g_ant = g_novo
+                y = _mesa_misturar(y, rate_in)
                 for nome, (st, ch, rt) in list(outs.items()):
                     try: st.write(_mesa_bytes_saida(y, rate_in, rt, ch))
                     except Exception as e:
@@ -9904,6 +10298,9 @@ def api_mesa_estado():
                    "erro": _MESA["erro"], "saidas": list(_MESA["saidas"])}}
     try: r["disp"] = _mesa_dispositivos()
     except Exception as e: r["disp"] = {"entradas": [], "saidas": [], "mic_padrao": "", "saida_padrao": "", "cabo": ""}; r["erro_disp"] = str(e)
+    _mesa_carregar_amostras()
+    r["amostras"] = [{"tem": a is not None, "seg": (round(len(a[0]) / float(a[1]), 1) if a else 0)} for a in _MESA["amostras"]]
+    r["gravando"] = _MESA["gravando"]
     r["vol"] = {"mic": _mesa_vol_ler("entrada", cfg["mic"]),
                 "aux": (_mesa_vol_ler("entrada", cfg["aux"]) if cfg["aux"] else None),
                 "saida": _mesa_vol_ler("saida")}
@@ -9931,7 +10328,10 @@ def api_mesa_set():
     for k in ("mic", "fone", "cabo", "aux"):
         if k in d: novo[k] = str(d[k] or "")[:200]; reabrir = reabrir or k != "aux"
     if "monitor" in d: novo["monitor"] = bool(d["monitor"]); reabrir = True
-    if "gate" in d: novo["gate"] = -max(0, min(70, abs(int(d["gate"]))))
+    if "gate" in d:
+        novo["gate"] = -max(0, min(70, abs(int(d["gate"]))))
+        if novo["gate"] != 0: novo["gate_ult"] = novo["gate"]
+    if "eq" in d: novo["eq"] = max(0, min(3, int(d["eq"])))
     if "tom" in d: novo["tom"] = max(0, min(11, int(d["tom"])))
     if "escala" in d:
         if d["escala"] not in NOTAS_ESCALAS: return jsonify(erro="escala invalida")
@@ -9947,6 +10347,43 @@ def api_mesa_set():
         _mesa_garantir()
         return jsonify(ok=True, ligado=_MESA["ligado"])
     except Exception as e: return jsonify(erro=str(e))
+
+
+
+@app.route("/api/mesa/amostra", methods=["POST"])
+def api_mesa_amostra():
+    b = exigir_auth()
+    if b: return b
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slot = int(d.get("slot")); acao = d.get("acao")
+        if slot < 0 or slot > 3: return jsonify(erro="slot invalido")
+        if _np is None or _pyaw is None: return jsonify(erro="numpy/pyaudiowpatch nao instalados")
+        _mesa_garantir(); _mesa_carregar_amostras()
+        return jsonify(_mesa_amostra_acao(slot, acao))
+    except Exception as e: return jsonify(erro=str(e))
+
+
+def _mesa_amostra_acao(slot, acao):
+    if acao == "gravar_ini":
+        if not (_MESA_ENG["thread"] and _MESA_ENG["thread"].is_alive()): return {"erro": "o microfone ainda nao esta ativo, tente de novo"}
+        with _MESA_SAMP:
+            _MESA["grav_buf"] = []; _MESA["grav_slot"] = slot; _MESA["grav_rate"] = _MESA["taxa"]; _MESA["gravando"] = slot
+        return {"ok": True}
+    if acao == "gravar_fim":
+        seg = _mesa_gravacao_fechar()
+        return {"ok": True, "seg": round(seg, 1), "salvou": seg > 0}
+    if acao == "tocar":
+        if _MESA["amostras"][slot] is None: return {"erro": "slot vazio: segure o botão pra gravar"}
+        if not _MESA["saidas"]: return {"erro": "ligue o voice changer (pra mandar pro Discord) ou o monitor (pra ouvir) primeiro"}
+        _MESA["tocando"] = [t for t in _MESA["tocando"] if t[0] != slot] + [[slot, 0]]
+        return {"ok": True}
+    if acao == "apagar":
+        _MESA["amostras"][slot] = None
+        try: os.remove(os.path.join(_mesa_pasta_amostras(), "slot%d.npz" % slot))
+        except Exception: pass
+        return {"ok": True}
+    return {"erro": "acao invalida"}
 
 
 @app.route("/api/mesa/vol", methods=["POST"])
@@ -9989,56 +10426,108 @@ def api_mesa_chat_apps():
     return jsonify(ok=True, chat_apps=lista)
 
 
-# ============ DECK (botões personalizáveis, estilo Stream Deck) ============
-DECK_TIPOS = ("abrir", "pasta", "url", "comando", "atalho", "texto", "midia", "mic_mudo", "saida_mudo", "voz", "monitor", "sistema", "pagina")
-DECK_PADRAO = {"colunas": 4, "paginas": [{"nome": "Principal", "botoes": [
-    {"rotulo": "Mutar mic", "icone": "🎙️", "cor": "#c82020", "tipo": "mic_mudo", "valor": ""},
-    {"rotulo": "Monitor", "icone": "🎧", "cor": "#0a84ff", "tipo": "monitor", "valor": ""},
-    {"rotulo": "Voz robô", "icone": "🤖", "cor": "#7c00f0", "tipo": "voz", "valor": "robo"},
-    {"rotulo": "Voz normal", "icone": "🙂", "cor": "#2a2a38", "tipo": "voz", "valor": "off"},
-    {"rotulo": "Play/Pause", "icone": "⏯️", "cor": "#23a55a", "tipo": "midia", "valor": "play"},
-    {"rotulo": "Próxima", "icone": "⏭️", "cor": "#2a2a38", "tipo": "midia", "valor": "next"},
-    {"rotulo": "Vol -", "icone": "🔉", "cor": "#2a2a38", "tipo": "midia", "valor": "vol_down"},
-    {"rotulo": "Vol +", "icone": "🔊", "cor": "#2a2a38", "tipo": "midia", "valor": "vol_up"},
-    {"rotulo": "Mudo PC", "icone": "🔇", "cor": "#c82020", "tipo": "saida_mudo", "valor": ""},
-    {"rotulo": "Bloquear", "icone": "🔒", "cor": "#2a2a38", "tipo": "sistema", "valor": "bloquear"},
-]}]}
+# ============ DECK (estilo Stream Deck: teclas, páginas, pastas, perfis, Multi Action) ============
+DECK_LAYOUTS = {"3x2": (3, 2), "4x2": (4, 2), "5x3": (5, 3), "8x4": (8, 4)}
+DECK_SIMPLES = ("abrir", "pasta", "url", "comando", "atalho", "texto", "midia", "mic_mudo", "saida_mudo", "voz", "monitor",
+                "sistema", "gate", "eq", "balanco", "amostra")
+DECK_NAV = ("deck_pasta", "deck_pagina", "deck_perfil")
+DECK_TIPOS = DECK_SIMPLES + DECK_NAV + ("info", "multi", "nada")
+DECK_ID = re.compile(r"[a-z0-9]{1,12}")
+
+
+def _deck_botao(titulo, icone, tipo, valor="", cor="#1b1b22", alt=None, passos=None):
+    b = {"titulo": titulo, "icone": icone, "cor": cor, "mostrar_titulo": True, "acao": {"tipo": tipo, "valor": valor}}
+    if alt: b["alt"] = alt
+    if passos: b["acao"]["passos"] = passos
+    return b
+
+
+def _deck_padrao():
+    A = _deck_botao
+    p1 = {"0": A("Mic", "🎙️", "mic_mudo", alt={"icone": "🔇", "titulo": "Mic mudo", "cor": "#a31515"}),
+          "1": A("Monitor", "🎧", "monitor", alt={"titulo": "Monitor ON", "cor": "#0a5cc0"}),
+          "2": A("Voz", "🎛️", "voz", "toggle", alt={"titulo": "Voz ON", "cor": "#6b21d6"}),
+          "3": A("Vozes", "🎭", "deck_pasta", "fvoz"),
+          "4": A("Mudo PC", "🔊", "saida_mudo", alt={"icone": "🔇", "titulo": "PC mudo", "cor": "#a31515"}),
+          "5": A("Play", "⏯️", "midia", "play"), "6": A("Anterior", "⏮️", "midia", "prev"), "7": A("Próxima", "⏭️", "midia", "next"),
+          "8": A("Vol −", "🔉", "midia", "vol_down"), "9": A("Vol +", "🔊", "midia", "vol_up"),
+          "10": A("CPU", "", "info", "cpu"), "11": A("RAM", "", "info", "ram"), "12": A("Hora", "", "info", "hora"),
+          "13": A("Bloquear", "🔒", "sistema", "bloquear"),
+          "14": A("Game⇄Chat", "⚖️", "balanco", "50", alt={"cor": "#6b21d6"})}
+    ef = [("autotune", "🎤", "Autotune"), ("homem", "👨", "Homem"), ("mulher", "👩", "Mulher"), ("elder", "👴", "Idoso"),
+          ("monstro", "👹", "Monstro"), ("robo", "🤖", "Robô"), ("megafone", "📢", "Megafone"), ("baby", "👶", "Bebê")]
+    fv = {str(i + 1): A(n, ic, "voz", k, alt={"cor": "#6b21d6"}) for i, (k, ic, n) in enumerate(ef)}
+    fv["9"] = A("Desligar", "🙂", "voz", "off")
+    return {"layout": "5x3", "perfil": 0, "perfis": [{"nome": "Geral", "telas": [
+        {"id": "p1", "nome": "Página 1", "pasta": False, "slots": p1},
+        {"id": "fvoz", "nome": "Vozes", "pasta": True, "slots": fv}]}]}
+
+
+def _deck_limpar_acao(a, dentro_multi=False):
+    if not isinstance(a, dict): return {"tipo": "nada", "valor": ""}
+    tipo = a.get("tipo")
+    ok = DECK_SIMPLES + ("espera",) if dentro_multi else DECK_TIPOS
+    if tipo not in ok: return {"tipo": "nada", "valor": ""}
+    r = {"tipo": tipo, "valor": str(a.get("valor") or "")[:500]}
+    if tipo == "multi":
+        r["passos"] = [_deck_limpar_acao(x, True) for x in (a.get("passos") or [])[:20] if isinstance(x, dict)]
+        r["passos"] = [x for x in r["passos"] if x["tipo"] != "nada"]
+    return r
+
+
+def _deck_limpar_visual(v):
+    if not isinstance(v, dict): return None
+    cor = str(v.get("cor") or "")
+    r = {"titulo": str(v.get("titulo") or "")[:28], "icone": str(v.get("icone") or "")[:8]}
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", cor): r["cor"] = cor
+    return r
 
 
 def _deck_limpar(d):
-    if not isinstance(d, dict): raise Exception("deck invalido")
-    cols = max(2, min(6, int(d.get("colunas", 4) or 4)))
-    paginas = []
-    for p in (d.get("paginas") or [])[:8]:
+    if not isinstance(d, dict) or not isinstance(d.get("perfis"), list): raise Exception("deck invalido")
+    layout = d.get("layout") if d.get("layout") in DECK_LAYOUTS else "5x3"
+    perfis = []
+    for p in d["perfis"][:6]:
         if not isinstance(p, dict): continue
-        botoes = []
-        for bt in (p.get("botoes") or [])[:36]:
-            if not isinstance(bt, dict) or bt.get("tipo") not in DECK_TIPOS: continue
-            cor = str(bt.get("cor") or "")
-            if not re.fullmatch(r"#[0-9a-fA-F]{6}", cor): cor = "#2a2a38"
-            botoes.append({"rotulo": str(bt.get("rotulo") or "")[:28], "icone": str(bt.get("icone") or "")[:8], "cor": cor,
-                           "tipo": bt["tipo"], "valor": str(bt.get("valor") or "")[:500]})
-        paginas.append({"nome": str(p.get("nome") or "Página")[:24], "botoes": botoes})
-    if not paginas: paginas = [{"nome": "Principal", "botoes": []}]
-    return {"colunas": cols, "paginas": paginas}
+        telas = []; ids = set()
+        for t in (p.get("telas") or [])[:16]:
+            if not isinstance(t, dict): continue
+            tid = str(t.get("id") or "")
+            if not DECK_ID.fullmatch(tid) or tid in ids: tid = "t" + secrets.token_hex(3)
+            ids.add(tid)
+            slots = {}
+            for k, bt in (t.get("slots") or {}).items():
+                try: i = int(k)
+                except Exception: continue
+                if not (0 <= i < 32) or not isinstance(bt, dict): continue
+                acao = _deck_limpar_acao(bt.get("acao"))
+                cor = str(bt.get("cor") or "")
+                b = {"titulo": str(bt.get("titulo") or "")[:28], "icone": str(bt.get("icone") or "")[:8],
+                     "cor": cor if re.fullmatch(r"#[0-9a-fA-F]{6}", cor) else "#1b1b22",
+                     "mostrar_titulo": bool(bt.get("mostrar_titulo", True)), "acao": acao}
+                alt = _deck_limpar_visual(bt.get("alt"))
+                if alt and (alt["titulo"] or alt["icone"] or alt.get("cor")): b["alt"] = alt
+                slots[str(i)] = b
+            telas.append({"id": tid, "nome": str(t.get("nome") or "Página")[:24], "pasta": bool(t.get("pasta")), "slots": slots})
+        if not any(not t["pasta"] for t in telas): telas.insert(0, {"id": "p" + secrets.token_hex(3), "nome": "Página 1", "pasta": False, "slots": {}})
+        telas.sort(key=lambda t: t["pasta"])              # páginas primeiro, pastas depois
+        perfis.append({"nome": str(p.get("nome") or "Perfil")[:24], "telas": telas})
+    if not perfis: raise Exception("deck sem perfis")
+    try: ativo = max(0, min(len(perfis) - 1, int(d.get("perfil", 0))))
+    except Exception: ativo = 0
+    return {"layout": layout, "perfil": ativo, "perfis": perfis}
 
 
 def _deck_atual():
-    try: return _deck_limpar(ESTADO.get("deck") or DECK_PADRAO)
-    except Exception: return _deck_limpar(DECK_PADRAO)
+    try:
+        d = ESTADO.get("deck")
+        return _deck_limpar(d if isinstance(d, dict) and "perfis" in d else _deck_padrao())
+    except Exception: return _deck_limpar(_deck_padrao())
 
 
-def _deck_mic_mudo_toggle():
-    fluxo, nome = _mesa_alvo("mic")
-    ev = _mesa_ep(fluxo, nome); novo = not bool(ev.GetMute()); ev.SetMute(1 if novo else 0, None)
-    return novo
-
-
-def _deck_executar(bt):
-    tipo = bt["tipo"]; valor = bt.get("valor") or ""
+def _deck_exec_simples(tipo, valor):
     if tipo in ("abrir", "pasta", "comando"): executar_acao({"tipo": tipo, "valor": valor}); return
-    if tipo == "url":
-        executar_acao({"tipo": "url", "valor": valor if "://" in valor else "https://" + valor}); return
+    if tipo == "url": executar_acao({"tipo": "url", "valor": valor if "://" in valor else "https://" + valor}); return
     if tipo == "atalho":
         if not enviar_combo(valor.split("+")): raise Exception("atalho invalido: " + valor)
         return
@@ -10050,25 +10539,45 @@ def _deck_executar(bt):
         elif valor == "mute": _vtecla_mute()
         else: raise Exception("acao de midia invalida")
         return
-    if tipo == "mic_mudo": _deck_mic_mudo_toggle(); return
+    if tipo == "mic_mudo":
+        fluxo, nome = _mesa_alvo("mic"); ev = _mesa_ep(fluxo, nome); ev.SetMute(0 if ev.GetMute() else 1, None); return
     if tipo == "saida_mudo":
         ev = _mesa_ep("saida"); ev.SetMute(0 if ev.GetMute() else 1, None); return
     if tipo == "monitor":
         _mesa_salvar({"monitor": not _MESA["cfg"]["monitor"]}); _MESA["reabrir"] = True; _mesa_garantir(); return
+    if tipo == "gate":
+        c = _MESA["cfg"]; _mesa_salvar({"gate": 0 if c["gate"] else c["gate_ult"]}); return
+    if tipo == "eq":
+        c = _MESA["cfg"]
+        novo = (int(c["eq"]) + 1) % 4 if valor in ("", "next") else max(0, min(3, int(valor)))
+        _mesa_salvar({"eq": novo}); return
+    if tipo == "balanco": _mesa_balanco(int(valor or 50)); _mesa_salvar({"balanco": max(0, min(100, int(valor or 50)))}); return
+    if tipo == "amostra":
+        r = _mesa_amostra_acao(max(0, min(3, int(valor or 0))), "tocar")
+        if r.get("erro"): raise Exception(r["erro"])
+        return
     if tipo == "voz":
-        if valor in ("off", "", "normal"): _MESA["ligado"] = False
-        elif valor in _Efeitos.EFEITOS:
-            if _np is None or _pyaw is None: raise Exception("numpy/pyaudiowpatch nao instalados")
-            _mesa_salvar({"efeito": valor}); _MESA["ligado"] = True
+        if valor == "toggle":
+            novo = not _MESA["ligado"]
+        elif valor in ("off", "", "normal"): novo = False
+        elif valor in _Efeitos.EFEITOS: _mesa_salvar({"efeito": valor}); novo = True
         else: raise Exception("efeito invalido")
-        _MESA["reabrir"] = True; _mesa_garantir(); return
+        if novo and (_np is None or _pyaw is None): raise Exception("numpy/pyaudiowpatch nao instalados")
+        _MESA["ligado"] = novo; _MESA["reabrir"] = True; _mesa_garantir(); return
     if tipo == "sistema":
         if valor in ("bloquear", "dormir"): _acao_sistema(valor)
         elif valor == "monitores_off": monitor_desligar()
         else: raise Exception("acao de sistema invalida")
         return
-    if tipo == "pagina": return
     raise Exception("tipo invalido")
+
+
+def _deck_multi(passos):
+    for p in passos[:20]:
+        try:
+            if p["tipo"] == "espera": time.sleep(max(0.0, min(10.0, float(p.get("valor") or 0) / 1000.0)))
+            else: _deck_exec_simples(p["tipo"], p.get("valor") or "")
+        except Exception as e: log_seguro("Deck multi:", str(e))
 
 
 @app.route("/api/deck")
@@ -10095,12 +10604,18 @@ def api_deck_exec():
     b = exigir_auth()
     if b: return b
     d = request.get_json(force=True, silent=True) or {}
-    deck = _deck_atual()
     try:
-        bt = deck["paginas"][int(d.get("pagina", 0))]["botoes"][int(d.get("idx", -1))]
+        deck = _deck_atual()
+        perfil = deck["perfis"][int(d.get("perfil", 0))]
+        tela = next(t for t in perfil["telas"] if t["id"] == str(d.get("tela")))
+        bt = tela["slots"][str(int(d.get("slot", -1)))]
     except Exception: return jsonify(erro="botao invalido")
+    a = bt["acao"]
     try:
-        _deck_executar(bt); return jsonify(ok=True)
+        if a["tipo"] in DECK_NAV or a["tipo"] in ("info", "nada"): return jsonify(ok=True)
+        if a["tipo"] == "multi":
+            threading.Thread(target=_deck_multi, args=(a.get("passos") or [],), daemon=True).start(); return jsonify(ok=True)
+        _deck_exec_simples(a["tipo"], a.get("valor") or ""); return jsonify(ok=True)
     except Exception as e: return jsonify(erro=str(e))
 
 
@@ -10108,13 +10623,19 @@ def api_deck_exec():
 def api_deck_estado():
     b = exigir_auth()
     if b: return b
-    r = {"monitor": bool(_MESA["cfg"]["monitor"]), "voz": {"ligado": _MESA["ligado"], "efeito": _MESA["cfg"]["efeito"]},
-         "mic_mudo": None, "saida_mudo": None}
+    _marcar_interesse("cpu")
+    c = _MESA["cfg"]
+    r = {"monitor": bool(c["monitor"]), "gate": bool(c["gate"]), "eq": int(c["eq"]), "balanco": int(c["balanco"]),
+         "voz": {"ligado": _MESA["ligado"], "efeito": c["efeito"]}, "mic_mudo": None, "saida_mudo": None,
+         "cpu": None, "ram": None, "hora": time.strftime("%H:%M"), "data": time.strftime("%d/%m")}
     try:
         fluxo, nome = _mesa_alvo("mic"); r["mic_mudo"] = bool(_mesa_ep(fluxo, nome).GetMute())
     except Exception: pass
     try: r["saida_mudo"] = bool(_mesa_ep("saida").GetMute())
     except Exception: pass
+    if PSUTIL_OK:
+        try: r["cpu"] = int(round(_CPU_CACHE["v"])); r["ram"] = int(round(psutil.virtual_memory().percent))
+        except Exception: pass
     return jsonify(r)
 
 
