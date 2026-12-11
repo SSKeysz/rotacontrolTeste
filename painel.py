@@ -230,7 +230,7 @@ CONFIG_PADRAO = {
     "avisos": {},
     "jan_esc": {}, "jan_exe": "", "jan_modo": "invisivel",
     "uso_on": False,
-    "mesa": None, "deck": None,
+    "mesa": None, "deck": None, "mesa_base": None,
 }
 
 
@@ -1055,6 +1055,8 @@ def matar_processo_atual():
     try: _jan_voltar_tudo()
     except Exception: pass
     try: _ac_parar(0.5)
+    except Exception: pass
+    try: _mesa_encerrar()
     except Exception: pass
     try:
         ctypes.windll.kernel32.TerminateProcess(ctypes.windll.kernel32.GetCurrentProcess(), 0)
@@ -2081,6 +2083,23 @@ nav{transition:transform .35s var(--ease),opacity .3s}
 }
 .mzDevWrap{position:relative}
 .mzAviso{position:absolute;left:71%;bottom:2.2%;transform:translateX(-50%);background:#b3262e;color:#fff;padding:4px 12px;border-radius:10px;font-size:11px;line-height:1.25;max-width:46%;z-index:3;display:none;text-align:center;cursor:pointer}
+
+/* barras (sliders) da mesa */
+.mzCanal{margin:6px 0 14px}
+.mzCh{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.mzChNome{font-size:12px;letter-spacing:.12em;font-weight:700;color:var(--mut);flex:1}
+.mzChVal{font-size:13px;font-weight:700}
+.mzCanal.muda .mzChVal{color:#ff4d5e}
+.mzCanal.off{opacity:.4}
+.mzChMudo{padding:4px 12px}
+.mzKnobs{display:block}
+input.mzRange{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;border-radius:0;background:transparent;outline:none;touch-action:pan-y;--a:0%;--b:50%;cursor:pointer}
+input.mzRange::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--btn2) var(--a),var(--acc2) var(--a),var(--acc2) var(--b),var(--btn2) var(--b))}
+input.mzRange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:32px;height:32px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--acc2);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+input.mzRange::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--btn2) var(--a),var(--acc2) var(--a),var(--acc2) var(--b),var(--btn2) var(--b))}
+input.mzRange::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--acc2);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.mzRotaErro{background:rgba(255,69,58,.12);border:1px solid rgba(255,69,58,.5);color:var(--fg);border-radius:12px;padding:10px}
+.mzRotaOk{background:rgba(35,209,96,.12);border:1px solid rgba(35,209,96,.5);color:var(--fg);border-radius:12px;padding:10px}
 </style>
 </head>
 <body data-modo="iniciante">
@@ -2699,17 +2718,14 @@ nav{transition:transform .35s var(--ease),opacity .3s}
       <h2>Medidores</h2>
       <div class="mzMed"><span class="mzIco">🎤</span><div class="mzBarra"><i id="mzMic"></i><b id="mzPico"></b></div></div>
       <div class="mzMed"><span class="mzIco">🎧</span><div class="mzBarra"><i id="mzSaida"></i></div></div>
+      <div class="mzMed hid" id="mzCaboLinha"><span class="mzIco">📡</span><div class="mzBarra"><i id="mzCabo"></i></div><span style="font-size:11px;color:var(--mut)">enviado pro Discord</span></div>
       <div class="hint" id="mzDet"></div>
       <div class="hint" id="mzStatus">Carregando…</div>
     </div>
     <div class="panel">
-      <h2>Knobs</h2>
+      <h2>Mixer</h2>
       <div class="mzKnobs" id="mzKnobs"></div>
-      <div class="grid g2" style="margin-top:12px">
-        <button class="btn ghost" id="mzMudoMic" onclick="mzMudo('mic')">🎤 Mutar microfone</button>
-        <button class="btn ghost" id="mzMudoSaida" onclick="mzMudo('saida')">🔊 Mutar saída</button>
-      </div>
-      <div class="hint">Arraste o botão pra cima/baixo (ou pros lados). Toque duas vezes pra voltar ao padrão. <b>Game ⇄ Chat</b> abaixa o volume dos apps de chat (Discord etc.) ou de tudo o resto; no centro volta ao normal.</div>
+      <div class="hint"><b>Game ⇄ Chat</b> abaixa o volume dos apps de chat (Discord etc.) ou de tudo o resto; no centro volta ao normal (e ao fechar o programa também volta). O botão 🔊 de cada barra muta aquele canal.</div>
     </div>
     <div class="panel">
       <h2>Voice changer</h2>
@@ -2725,7 +2741,7 @@ nav{transition:transform .35s var(--ease),opacity .3s}
           <option value="menor">Escala menor</option>
         </select>
         <label class="mzLbl">Força: <span id="mzForcaTxt"></span></label>
-        <input type="range" class="mzSel" id="mzForca" min="0" max="100" oninput="$('#mzForcaTxt').textContent=this.value+'%'" onchange="mzCfg('forca',parseInt(this.value,10))">
+        <input type="range" class="mzRange" id="mzForca" min="0" max="100" oninput="mzRangeP(this);$('#mzForcaTxt').textContent=this.value+'%'" onchange="mzCfg('forca',parseInt(this.value,10))">
       </div>
       <button class="btn ghost block" id="mzMonitor" style="margin-top:12px" onclick="mzMonitor()">🎧 Monitorar meu microfone: DESLIGADO</button>
       <label class="mzLbl">EQ do microfone</label>
@@ -2733,6 +2749,10 @@ nav{transition:transform .35s var(--ease),opacity .3s}
         <option value="0">Desligado</option><option value="1">Voz clara</option><option value="2">Voz quente (mais grave)</option><option value="3">Rádio</option>
       </select>
       <div class="hint" id="mzRota"></div>
+      <button class="btn ghost block hid" id="mzBaixarCabo" style="margin-top:8px" onclick="post('/api/mesa/abrir_cabo',{}).then(j=>toast(j.erro?('Erro: '+j.erro):'Abri a página de download no PC',2400))">⬇ Abrir página do VB-CABLE no PC</button>
+      <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Como usar no Discord / jogo (passo a passo)</summary>
+        <div class="hint">1) Instale o <b>VB-CABLE</b> (gratuito, vb-audio.com/Cable) e reinicie o PC.<br>2) Aqui, escolha um efeito e ligue o <b>Voice changer</b>.<br>3) No Discord: Configurações de Voz → Dispositivo de entrada → <b>CABLE Output</b>. Em jogos, o mesmo na opção de microfone.<br>4) Fale: a barra 📡 mostra o que está indo pro Discord.<br>5) Pra desligar, é só desligar o Voice changer aqui (ou fechar o RotaControl) e voltar a entrada do Discord pro seu microfone normal.</div>
+      </details>
     </div>
     <div class="panel">
       <h2>Amostras Custom A–D</h2>
@@ -2750,7 +2770,7 @@ nav{transition:transform .35s var(--ease),opacity .3s}
       <label class="mzLbl">Entrada AUX (linha, mesa, outro mic…)</label>
       <select class="mzSel" id="mzSelAux" onchange="mzCfg('aux',this.value)"></select>
       <label class="mzLbl">Portão de ruído: <span id="mzGateTxt">desligado</span></label>
-      <input type="range" class="mzSel" id="mzGate" min="0" max="60" value="0" oninput="mzGateTxt(this.value)" onchange="mzCfg('gate',parseInt(this.value,10))">
+      <input type="range" class="mzRange" id="mzGate" min="0" max="60" value="0" oninput="mzGateTxt(this.value)" onchange="mzCfg('gate',parseInt(this.value,10))">
       <div class="hint">O portão silencia o que sai pro cabo/monitor quando você não está falando. Use a barra do microfone pra achar o ponto certo.</div>
     </div>
     <div class="panel">
@@ -5033,41 +5053,34 @@ try{mq.addEventListener("change",acordar)}catch(e){}acordar()})();
 /* ===== ÁUDIO: mesa de som + voice changer ===== */
 const MZ={est:null,knobs:null,timerN:null,timerE:null,ultInt:0,pico:0,busy:false,erroUlt:0,
  efeitos:[["normal","🙂","Normal"],["autotune","🎤","Autotune"],["homem","👨","Homem"],["mulher","👩","Mulher"],["elder","👴","Idoso"],["monstro","👹","Monstro"],["robo","🤖","Robô"],["megafone","📢","Megafone"],["baby","👶","Bebê"]]};
-function mzPonto(r,a){const t=a*Math.PI/180;return[50+r*Math.sin(t),50-r*Math.cos(t)]}
-function mzArco(r,a0,a1){if(Math.abs(a1-a0)<0.5)return"";const p0=mzPonto(r,a0),p1=mzPonto(r,a1);return"M"+p0[0].toFixed(2)+" "+p0[1].toFixed(2)+" A"+r+" "+r+" 0 "+(Math.abs(a1-a0)>180?1:0)+" "+(a1>a0?1:0)+" "+p1[0].toFixed(2)+" "+p1[1].toFixed(2)}
-function mzKnob(o){
-  const el=document.createElement("div");el.className="mzKnob";
-  el.innerHTML='<svg viewBox="0 0 100 100"><path class="tr" fill="none" d="'+mzArco(42,-135,135)+'"/><path class="pg" fill="none" d=""/><circle class="cap" cx="50" cy="50" r="30"/><line class="ind" x1="50" y1="27" x2="50" y2="38"/></svg><div class="mzNome"></div><div class="mzVal"></div>';
-  el.querySelector(".mzNome").textContent=o.nome;
-  const svg=el.querySelector("svg"),pg=el.querySelector(".pg"),ind=el.querySelector(".ind"),val=el.querySelector(".mzVal");
-  const K={el,valor:o.valor,ativo:false,off:false};
-  const ang=v=>-135+270*(v-o.min)/(o.max-o.min);
-  function pintar(){const a=ang(K.valor);ind.setAttribute("transform","rotate("+a+" 50 50)");pg.setAttribute("d",mzArco(42,o.centro!=null?ang(o.centro):-135,a));val.textContent=K.off?"—":(o.fmt?o.fmt(K.valor):Math.round(K.valor)+"%")}
-  K.set=v=>{K.valor=Math.max(o.min,Math.min(o.max,v));pintar()};
-  K.desativar=b=>{K.off=b;el.classList.toggle("off",b);pintar()};
-  let y0=0,x0=0,v0=0,tmr=null,ult=0,mexeu=false,ultToque=0;
-  function enviar(){tmr=null;ult=Date.now();o.onchange(Math.round(K.valor))}
-  svg.addEventListener("pointerdown",e=>{if(K.off)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}K.ativo=true;mexeu=false;MZ.ultInt=Date.now();y0=e.clientY;x0=e.clientX;v0=K.valor});
-  svg.addEventListener("pointermove",e=>{if(!K.ativo)return;const d=(y0-e.clientY)+(e.clientX-x0);if(Math.abs(d)>4)mexeu=true;K.set(v0+d/170*(o.max-o.min));MZ.ultInt=Date.now();if(!tmr)tmr=setTimeout(enviar,Math.max(0,90-(Date.now()-ult)))});
-  const fim=()=>{if(!K.ativo)return;K.ativo=false;if(tmr){clearTimeout(tmr);tmr=null}
-    if(!mexeu){const agora=Date.now();if(agora-ultToque<350){K.set(o.padrao!=null?o.padrao:(o.centro!=null?o.centro:o.max));ultToque=0}else{ultToque=agora;return}}
-    MZ.ultInt=Date.now();enviar()};
-  svg.addEventListener("pointerup",fim);svg.addEventListener("pointercancel",fim);
-  pintar();return K}
+function mzRangeP(el,c){const mn=+el.min||0,mx=+el.max||100,v=((+el.value)-mn)/(mx-mn)*100,cc=(c==null?null:(c-mn)/(mx-mn)*100);el.style.setProperty("--a",(cc==null?0:Math.min(cc,v))+"%");el.style.setProperty("--b",(cc==null?v:Math.max(cc,v))+"%")}
+function mzCanalHtml(o){
+  const el=document.createElement("div");el.className="mzCanal";
+  el.innerHTML='<div class="mzCh"><span class="mzChNome"></span><span class="mzChVal"></span>'+(o.onmudo?'<button type="button" class="btn mini mzChMudo">🔊</button>':'')+'</div><input type="range" class="mzRange" min="'+o.min+'" max="'+o.max+'" step="1" value="'+o.valor+'">';
+  el.querySelector(".mzChNome").textContent=o.nome;
+  const inp=el.querySelector("input"),val=el.querySelector(".mzChVal"),bm=el.querySelector(".mzChMudo");
+  const C={el,valor:o.valor,off:false,muda:false};
+  function pintar(){inp.value=C.valor;mzRangeP(inp,o.centro);val.textContent=C.off?"—":(C.muda?"MUDO":(o.fmt?o.fmt(C.valor):Math.round(C.valor)+"%"));el.classList.toggle("off",C.off);el.classList.toggle("muda",C.muda);if(bm)bm.textContent=C.muda?"🔇":"🔊"}
+  C.set=v=>{C.valor=Math.max(o.min,Math.min(o.max,v));pintar()};
+  C.desativar=b=>{C.off=b;inp.disabled=b;pintar()};C.mudo=b=>{C.muda=!!b;pintar()};
+  let tmr=null,ult=0;
+  const enviar=()=>{tmr=null;ult=Date.now();o.onchange&&o.onchange(Math.round(C.valor))};
+  inp.addEventListener("input",()=>{C.valor=+inp.value;MZ.ultInt=Date.now();pintar();if(!tmr)tmr=setTimeout(enviar,Math.max(0,60-(Date.now()-ult)))});
+  inp.addEventListener("change",()=>{if(tmr){clearTimeout(tmr);tmr=null}MZ.ultInt=Date.now();enviar()});
+  if(bm)bm.addEventListener("click",()=>o.onmudo());
+  pintar();return C}
 function mzErro(j){if(j&&j.erro&&Date.now()-MZ.erroUlt>2500){MZ.erroUlt=Date.now();toast("Erro: "+j.erro,2800)}}
 function mzCriarKnobs(){
-  const box=$("#mzKnobs");box.innerHTML="";
-  const K={};
-  K.game=mzKnob({nome:"GAME  ⇄  CHAT",min:0,max:100,valor:50,centro:50,padrao:50,fmt:v=>v<48?"mais game":(v>52?"mais chat":"centro"),onchange:v=>post("/api/mesa/balanco",{valor:v}).then(mzErro)});
-  K.out=mzKnob({nome:"OUTPUT",min:0,max:100,valor:50,padrao:50,onchange:v=>post("/api/mesa/vol",{alvo:"saida",volume:v}).then(mzErro)});
-  K.mic=mzKnob({nome:"MIC",min:0,max:100,valor:50,padrao:80,onchange:v=>post("/api/mesa/vol",{alvo:"mic",volume:v}).then(mzErro)});
-  K.aux=mzKnob({nome:"AUX",min:0,max:100,valor:50,padrao:80,onchange:v=>post("/api/mesa/vol",{alvo:"aux",volume:v}).then(mzErro)});
-  [K.game,K.out,K.mic,K.aux].forEach(k=>box.appendChild(k.el));
-  MZ.knobs=K}
+  const box=$("#mzKnobs");box.innerHTML="";const K={};
+  K.game=mzCanalHtml({nome:"GAME  ⇄  CHAT",min:0,max:100,valor:50,centro:50,fmt:v=>v<47?"mais game":(v>53?"mais chat":"centro"),onchange:v=>post("/api/mesa/balanco",{valor:v}).then(mzErro)});
+  K.out=mzCanalHtml({nome:"OUTPUT (saída)",min:0,max:100,valor:50,onchange:v=>post("/api/mesa/vol",{alvo:"saida",volume:v}).then(mzErro),onmudo:()=>mzMudo("saida")});
+  K.mic=mzCanalHtml({nome:"MIC",min:0,max:100,valor:50,onchange:v=>post("/api/mesa/vol",{alvo:"mic",volume:v}).then(mzErro),onmudo:()=>mzMudo("mic")});
+  K.aux=mzCanalHtml({nome:"AUX",min:0,max:100,valor:50,onchange:v=>post("/api/mesa/vol",{alvo:"aux",volume:v}).then(mzErro),onmudo:()=>mzMudo("aux")});
+  [K.game,K.out,K.mic,K.aux].forEach(k=>box.appendChild(k.el));MZ.knobs=K}
 function mzBarra(id,v){const e=$("#"+id);if(e)e.style.clipPath="inset(0 "+((1-Math.max(0,Math.min(1,v)))*100).toFixed(1)+"% 0 0)"}
 async function mzNiveis(){
   if(MZ.busy||document.hidden||ABA_ATUAL!=="mesa")return;MZ.busy=true;
-  try{const j=await get("/api/mesa/niveis");if(j.erro)return;mzBarra("mzMic",j.mic);mzBarra("mzSaida",j.saida);
+  try{const j=await get("/api/mesa/niveis");if(j.erro)return;mzBarra("mzMic",j.mic);mzBarra("mzSaida",j.saida);mzBarra("mzCabo",j.cabo||0);
     if(MZ.dev){mzLeds(MZ.dev.leds.mic,j.mic,MZ.dev.cores);mzLeds(MZ.dev.leds.saida,j.saida,MZ.dev.cores)}MZ.pico=Math.max(j.mic,MZ.pico-0.015);const p=$("#mzPico");if(p)p.style.left="calc("+(MZ.pico*100).toFixed(1)+"% - 2px)"}
   finally{MZ.busy=false}}
 function mzSel(id,lista,atual,vazio){
@@ -5075,16 +5088,14 @@ function mzSel(id,lista,atual,vazio){
   const itens=lista.slice();if(atual&&itens.indexOf(atual)<0)itens.unshift(atual);
   s.innerHTML='<option value="">'+esc(vazio)+'</option>'+itens.map(n=>'<option value="'+esc(n)+'">'+esc(n)+(lista.indexOf(n)<0?" (desconectado)":"")+'</option>').join("");
   s.value=atual||""}
-function mzGateTxt(v){v=parseInt(v,10);$("#mzGateTxt").textContent=v>0?("abaixo de −"+v+" dB"):"desligado"}
+function mzGateTxt(v){mzRangeP($("#mzGate"));v=parseInt(v,10);$("#mzGateTxt").textContent=v>0?("abaixo de −"+v+" dB"):"desligado"}
 async function mzEstado(){
   const j=await get("/api/mesa/estado");if(j.erro){$("#mzStatus").textContent="Sem resposta do PC.";return}
   MZ.est=j;if(!MZ.knobs)mzCriarKnobs();
   const livre=Date.now()-MZ.ultInt>1800,K=MZ.knobs,v=j.vol||{};
   if(livre){K.game.set(j.cfg.balanco);K.game.desativar(!j.pycaw);
     [["out","saida"],["mic","mic"],["aux","aux"]].forEach(p=>{const x=v[p[1]];if(x){K[p[0]].desativar(false);K[p[0]].set(x.v)}else K[p[0]].desativar(true)})}
-  const mm=v.mic&&v.mic.mudo,ms=v.saida&&v.saida.mudo;
-  $("#mzMudoMic").textContent=mm?"🎤 Microfone MUDO":"🎤 Mutar microfone";$("#mzMudoMic").classList.toggle("red",!!mm);
-  $("#mzMudoSaida").textContent=ms?"🔇 Saída MUDA":"🔊 Mutar saída";$("#mzMudoSaida").classList.toggle("red",!!ms);
+  K.mic.mudo(v.mic&&v.mic.mudo);K.out.mudo(v.saida&&v.saida.mudo);K.aux.mudo(v.aux&&v.aux.mudo);
   // voice changer
   const lig=j.motor.ligado,ef=j.cfg.efeito;
   const b=$("#mzLigar");b.classList.toggle("on",lig);b.textContent=lig?("🎛 Voice changer: LIGADO — "+(MZ.efeitos.find(e=>e[0]===ef)||[0,0,ef])[2]):"🎛 Voice changer: DESLIGADO";
@@ -5094,7 +5105,7 @@ async function mzEstado(){
   $("#mzAuto").classList.toggle("hid",ef!=="autotune");
   const tom=$("#mzTom");if(!tom.children.length)["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"].forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;tom.appendChild(o)});
   if(document.activeElement!==tom)tom.value=j.cfg.tom;if(document.activeElement!==$("#mzEscala"))$("#mzEscala").value=j.cfg.escala;
-  if(document.activeElement!==$("#mzForca")){$("#mzForca").value=j.cfg.forca;$("#mzForcaTxt").textContent=j.cfg.forca+"%"}
+  if(document.activeElement!==$("#mzForca")){$("#mzForca").value=j.cfg.forca;mzRangeP($("#mzForca"));$("#mzForcaTxt").textContent=j.cfg.forca+"%"}
   const mo=$("#mzMonitor");mo.classList.toggle("on",!!j.cfg.monitor);mo.textContent=j.cfg.monitor?"🎧 Monitorar meu microfone: LIGADO":"🎧 Monitorar meu microfone: DESLIGADO";
   // dispositivos
   const d=j.disp||{entradas:[],saidas:[]};
@@ -5112,10 +5123,14 @@ async function mzEstado(){
   if(j.motor.aviso)t.push("⚠ "+j.motor.aviso);
   $("#mzDet").textContent="🎤 "+(j.cfg.mic||d.mic_padrao||"nenhum microfone detectado")+"    🎧 "+(j.cfg.fone||d.saida_padrao||"nenhuma saída detectada")+"    ("+(d.entradas||[]).length+" entradas, "+(d.saidas||[]).length+" saídas)"+(j.erro_disp?" ⚠ "+j.erro_disp:"");
   $("#mzStatus").textContent=t.length?t.join(" "):(j.motor.rodando?"Microfone ativo enquanto esta aba estiver aberta.":"Aguardando o microfone…");
-  let r="";
-  if(lig){r=j.motor.saidas.indexOf("cabo")>=0?"✅ Sua voz modificada está indo pro cabo virtual. No Discord/jogo, escolha como microfone o “CABLE Output” (ou o par do cabo que você usa).":"Sem cabo virtual: a voz modificada só dá pra ouvir com o monitor ligado. Pra mandar pro Discord/jogos é preciso instalar um cabo de áudio virtual (ex.: VB-CABLE, gratuito). O RotaControl não instala drivers."}
-  else r="Escolha um efeito pra ligar. Com monitor ligado use fone, senão dá microfonia.";
-  $("#mzRota").textContent=r;
+  const caboNome=d.cabo||"",box=$("#mzRota");
+  let rc="mzRotaInfo",rt="";
+  if(!caboNome){rc="mzRotaErro";rt="⚠ Cabo de áudio virtual NÃO encontrado. Sem ele, o Discord/jogo não ouve a voz modificada (só você, com o monitor ligado). Instale o VB-CABLE (gratuito), reinicie o PC e abra esta tela de novo. Depois, no Discord: Configurações de Voz → Dispositivo de entrada → “CABLE Output”."}
+  else if(lig&&j.motor.cabo_ativo){rc="mzRotaOk";rt="✅ Voz modificada indo pro cabo virtual ("+caboNome+"). No Discord/jogo, a ENTRADA (microfone) precisa ser “CABLE Output”, senão eles continuam ouvindo sua voz normal."}
+  else if(lig){rc="mzRotaErro";rt="⚠ Voice changer ligado, mas o cabo não abriu"+(j.motor.erro?(": "+j.motor.erro):".")+" Veja o Diagnóstico."}
+  else{rt="Cabo detectado: "+caboNome+". Ligue o voice changer e, no Discord/jogo, escolha a entrada “CABLE Output”. Com o monitor ligado use fone (senão dá microfonia)."}
+  box.className="hint "+rc;box.textContent=rt;$("#mzCaboLinha").classList.toggle("hid",!(lig&&j.motor.cabo_ativo));
+  $("#mzBaixarCabo").classList.toggle("hid",!!caboNome);
   const eqs=$("#mzEq");if(document.activeElement!==eqs)eqs.value=j.cfg.eq||0;
   mzAmostrasUI(j);mzDevAtualizar(j)}
 async function mzApps(){
@@ -5153,34 +5168,38 @@ addEventListener("resize",()=>{if(typeof ABA_ATUAL!=="undefined"&&ABA_ATUAL==="m
 try{matchMedia("(orientation:landscape)").addEventListener("change",()=>{if(ABA_ATUAL==="mesa")mzModo()})}catch(e){}
 function mzXY(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:e.clientX,y:e.clientY}}
 function mzArcoXY(cx,cy,r,a0,a1){if(Math.abs(a1-a0)<0.5)return"";const t0=a0*Math.PI/180,t1=a1*Math.PI/180;return"M"+(cx+r*Math.sin(t0)).toFixed(1)+" "+(cy-r*Math.cos(t0)).toFixed(1)+" A"+r+" "+r+" 0 "+(Math.abs(a1-a0)>180?1:0)+" "+(a1>a0?1:0)+" "+(cx+r*Math.sin(t1)).toFixed(1)+" "+(cy-r*Math.cos(t1)).toFixed(1)}
-function mzSvgKnob(svg,o){
-  const g=document.createElementNS(SVGNS,"g");g.setAttribute("class","mzSk");
-  g.innerHTML='<path class="tr" fill="none" stroke="#aab0be" stroke-width="12" stroke-linecap="round" d="'+mzArcoXY(o.cx,o.cy,o.ra,-135,135)+'"/>'
-   +'<path class="pg" fill="none" stroke="#3d4658" stroke-width="12" stroke-linecap="round" d=""/>'
-   +'<circle cx="'+o.cx+'" cy="'+(o.cy+7)+'" r="'+(o.rc+3)+'" fill="#000" opacity=".18"/>'
-   +'<circle cx="'+o.cx+'" cy="'+o.cy+'" r="'+(o.rc+7)+'" fill="#d9d9e2" stroke="#b4b4c2" stroke-width="2" stroke-dasharray="3 4"/>'
-   +'<circle cx="'+o.cx+'" cy="'+o.cy+'" r="'+o.rc+'" fill="url(#mzCap)" stroke="#b9b9c8" stroke-width="2"/>'
-   +'<circle cx="'+o.cx+'" cy="'+o.cy+'" r="'+(o.rc*0.72)+'" fill="none" stroke="#ffffff" stroke-width="3" opacity=".8"/>'
-   +'<line class="ind" x1="'+o.cx+'" y1="'+(o.cy-o.rc*0.5)+'" x2="'+o.cx+'" y2="'+(o.cy-o.rc*0.82)+'" stroke="#8d8d9c" stroke-width="6" stroke-linecap="round"/>'
-   +'<circle class="hit" cx="'+o.cx+'" cy="'+o.cy+'" r="'+(o.ra+16)+'"/>'
-   +'<text class="vt" x="'+o.lx+'" y="'+(o.ly+26)+'" text-anchor="middle" font-size="20" fill="#7d7d8c"></text>';
+function mzCanalSvg(svg,o){
+  const X0=70,X1=500,W=X1-X0,Y=o.y,g=document.createElementNS(SVGNS,"g");
+  g.innerHTML='<text class="nm" x="'+X0+'" y="'+(Y-36)+'" font-size="22" font-weight="700" fill="#4a4a58" letter-spacing="1.5"></text>'
+   +'<text class="vt" x="'+(o.centro!=null?X0+W/2:X1)+'" y="'+(Y-36)+'" text-anchor="'+(o.centro!=null?'middle':'end')+'" font-size="20" font-weight="600" fill="#7d7d8c"></text>'
+   +'<rect x="'+X0+'" y="'+(Y-15)+'" width="'+W+'" height="30" rx="15" fill="#c9cdd9"/>'
+   +'<rect class="fl" x="'+X0+'" y="'+(Y-15)+'" width="0" height="30" rx="15" fill="#8a5cff"/>'
+   +(o.centro!=null?'<rect x="'+(X0+W/2-2)+'" y="'+(Y-24)+'" width="4" height="48" rx="2" fill="#8d8d9c"/><text x="'+X1+'" y="'+(Y-36)+'" text-anchor="end" font-size="22" font-weight="700" fill="#4a4a58" letter-spacing="1.5">CHAT</text>':'')
+   +'<circle class="th" cx="'+X0+'" cy="'+(Y+4)+'" r="31" fill="#000" opacity=".16"/><circle class="th2" cx="'+X0+'" cy="'+Y+'" r="31" fill="url(#mzCap)" stroke="#a9a9b8" stroke-width="3"/>'
+   +'<rect class="hit" x="'+(X0-34)+'" y="'+(Y-46)+'" width="'+(W+68)+'" height="92" fill="transparent"/>'
+   +(o.onmudo?'<g class="mb"><rect x="520" y="'+(Y-30)+'" width="60" height="60" rx="16" fill="#cdb8ef" stroke="#a98adf" stroke-width="2"/><g class="ic" fill="none" stroke="#4b3a78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M536 '+(Y-6)+'h7l11-10v32l-11-10h-7z" fill="#4b3a78"/><path class="on" d="M562 '+(Y-10)+'q8 10 0 20M568 '+(Y-17)+'q13 17 0 34"/><path class="off" d="M562 '+(Y-8)+'l14 16M576 '+(Y-8)+'l-14 16" stroke="#fff" opacity="0"/></g></g>':'');
   svg.appendChild(g);
-  const pg=g.querySelector(".pg"),ind=g.querySelector(".ind"),vt=g.querySelector(".vt"),hit=g.querySelector(".hit");
-  const K={valor:o.valor,off:false,muda:false,ativo:false};
-  const ang=v=>-135+270*(v-o.min)/(o.max-o.min);
-  function pintar(){const a=ang(K.valor);ind.setAttribute("transform","rotate("+a+" "+o.cx+" "+o.cy+")");
-    pg.setAttribute("d",mzArcoXY(o.cx,o.cy,o.ra,o.centro!=null?ang(o.centro):-135,a));
-    pg.setAttribute("stroke",K.muda?"#ff3347":"#3d4658");g.querySelector(".tr").setAttribute("stroke",K.muda?"#ffb3bb":"#aab0be");
-    vt.textContent=K.off?"—":(K.muda?"MUDO":(o.fmt?o.fmt(K.valor):Math.round(K.valor)+"%"));vt.setAttribute("fill",K.muda?"#e11d3a":"#7d7d8c");g.style.opacity=K.off?".4":"1"}
-  K.set=v=>{K.valor=Math.max(o.min,Math.min(o.max,v));pintar()};
-  K.desativar=b=>{K.off=b;pintar()};K.mudo=b=>{K.muda=!!b;pintar()};
-  let p0=null,v0=0,tmr=null,ult=0,mexeu=false,t0=0;
-  function enviar(){tmr=null;ult=Date.now();o.onchange&&o.onchange(Math.round(K.valor))}
-  hit.addEventListener("pointerdown",e=>{if(K.off)return;e.preventDefault();try{hit.setPointerCapture(e.pointerId)}catch(x){}K.ativo=true;mexeu=false;t0=Date.now();MZ.ultInt=Date.now();p0=mzXY(svg,e);v0=K.valor});
-  hit.addEventListener("pointermove",e=>{if(!K.ativo)return;const p=mzXY(svg,e),d=(p0.y-p.y)+(p.x-p0.x);if(Math.abs(d)>10)mexeu=true;if(!mexeu)return;K.set(v0+d/300*(o.max-o.min));MZ.ultInt=Date.now();if(!tmr)tmr=setTimeout(enviar,Math.max(0,90-(Date.now()-ult)))});
-  const fim=()=>{if(!K.ativo)return;K.ativo=false;if(tmr){clearTimeout(tmr);tmr=null}MZ.ultInt=Date.now();if(mexeu)enviar();else if(o.ontap&&Date.now()-t0<500)o.ontap()};
+  g.querySelector(".nm").textContent=o.nome;
+  const fl=g.querySelector(".fl"),th=g.querySelector(".th"),th2=g.querySelector(".th2"),vt=g.querySelector(".vt"),hit=g.querySelector(".hit"),mb=g.querySelector(".mb");
+  const C={valor:o.valor,off:false,muda:false,ativo:false};
+  const xv=v=>X0+(v-o.min)/(o.max-o.min)*W;
+  function pintar(){const x=xv(C.valor),xc=o.centro!=null?xv(o.centro):X0;
+    fl.setAttribute("x",Math.min(x,xc));fl.setAttribute("width",Math.max(0,Math.abs(x-xc)));fl.setAttribute("fill",C.muda?"#ff3347":"#8a5cff");
+    th.setAttribute("cx",x);th2.setAttribute("cx",x);
+    vt.textContent=C.off?"—":(C.muda?"MUDO":(o.fmt?o.fmt(C.valor):Math.round(C.valor)+"%"));vt.setAttribute("fill",C.muda?"#e11d3a":"#7d7d8c");
+    g.style.opacity=C.off?".4":"1";
+    if(mb){mb.querySelector("rect").setAttribute("fill",C.muda?"#ff3347":"#cdb8ef");mb.querySelector(".on").setAttribute("opacity",C.muda?"0":"1");mb.querySelector(".off").setAttribute("opacity",C.muda?"1":"0");mb.querySelector("path").setAttribute("fill",C.muda?"#fff":"#4b3a78");mb.querySelector("path").setAttribute("stroke",C.muda?"#fff":"#4b3a78")}}
+  C.set=v=>{C.valor=Math.max(o.min,Math.min(o.max,v));pintar()};
+  C.desativar=b=>{C.off=b;pintar()};C.mudo=b=>{C.muda=!!b;pintar()};
+  let tmr=null,ult=0;
+  const enviar=()=>{tmr=null;ult=Date.now();o.onchange&&o.onchange(Math.round(C.valor))};
+  const daX=e=>{const p=mzXY(svg,e);return o.min+Math.max(0,Math.min(1,(p.x-X0)/W))*(o.max-o.min)};
+  hit.addEventListener("pointerdown",e=>{if(C.off)return;e.preventDefault();try{hit.setPointerCapture(e.pointerId)}catch(x){}C.ativo=true;MZ.ultInt=Date.now();C.set(daX(e));if(!tmr)tmr=setTimeout(enviar,40)});
+  hit.addEventListener("pointermove",e=>{if(!C.ativo)return;MZ.ultInt=Date.now();C.set(daX(e));if(!tmr)tmr=setTimeout(enviar,Math.max(0,60-(Date.now()-ult)))});
+  const fim=()=>{if(!C.ativo)return;C.ativo=false;if(tmr){clearTimeout(tmr);tmr=null}MZ.ultInt=Date.now();enviar()};
   hit.addEventListener("pointerup",fim);hit.addEventListener("pointercancel",fim);
-  pintar();return K}
+  if(mb){mb.style.cursor="pointer";mb.addEventListener("pointerup",()=>{if(!C.off)o.onmudo()})}
+  pintar();return C}
 function mzSvgTxt(svg,x,y,t,tam,cor,anc,peso,extra){const e=document.createElementNS(SVGNS,"text");e.setAttribute("x",x);e.setAttribute("y",y);e.setAttribute("font-size",tam||22);e.setAttribute("fill",cor||"#4a4a58");e.setAttribute("text-anchor",anc||"middle");e.setAttribute("font-weight",peso||"600");e.setAttribute("letter-spacing","1.5");e.setAttribute("pointer-events","none");e.textContent=t;svg.appendChild(e);return e}
 function mzSvgBtn(svg,x,y,w,h,linhas,o){
   const g=document.createElementNS(SVGNS,"g");g.setAttribute("class","mzB");
@@ -5213,18 +5232,15 @@ function mzDevCriar(){
   for(let i=0;i<N;i++){[["mic",160+i*18.2,124],["saida",660+i*17.2,106-i*0.9]].forEach(p=>{const r=document.createElementNS(SVGNS,"rect");r.setAttribute("x",p[1]);r.setAttribute("y",p[2]);r.setAttribute("width",9);r.setAttribute("height",22);r.setAttribute("rx",4.5);r.setAttribute("fill","#cfcfda");r._i=i;svg.appendChild(r);D.leds[p[0]].push(r)})}
   D.cores=cores;
   D.pilula=document.createElementNS(SVGNS,"rect");[["x",575],["y",96],["width",70],["height",24],["rx",12]].forEach(a=>D.pilula.setAttribute(a[0],a[1]));D.pilula.setAttribute("fill","#e5e5ec");D.pilula.setAttribute("stroke","#b4b4c3");D.pilula.setAttribute("stroke-width","2");svg.appendChild(D.pilula);
-  // knobs
+  D.pf=document.createElementNS(SVGNS,"rect");[["x",577],["y",99],["width",0],["height",18],["rx",9]].forEach(a=>D.pf.setAttribute(a[0],a[1]));D.pf.setAttribute("fill","#8a5cff");D.pf.setAttribute("pointer-events","none");svg.appendChild(D.pf);
+  D.pt=mzSvgTxt(svg,610,138,"",13,"#7c4dff","middle","700");
+  // canais (barras)
   const K={};
-  K.game=mzSvgKnob(svg,{cx:268,cy:322,rc:92,ra:128,min:0,max:100,valor:50,centro:50,lx:268,ly:-18,fmt:v=>v<47?"mais game":(v>53?"mais chat":"centro"),onchange:v=>post("/api/mesa/balanco",{valor:v}).then(mzErro)});
-  K.out=mzSvgKnob(svg,{cx:520,cy:318,rc:60,ra:88,min:0,max:100,valor:50,lx:532,ly:418,onchange:v=>post("/api/mesa/vol",{alvo:"saida",volume:v}).then(mzErro),ontap:()=>mzMudo("saida")});
-  K.mic=mzSvgKnob(svg,{cx:205,cy:558,rc:62,ra:90,min:0,max:100,valor:50,lx:212,ly:676,onchange:v=>post("/api/mesa/vol",{alvo:"mic",volume:v}).then(mzErro),ontap:()=>mzMudo("mic")});
-  K.aux=mzSvgKnob(svg,{cx:440,cy:543,rc:62,ra:90,min:0,max:100,valor:50,lx:450,ly:654,onchange:v=>post("/api/mesa/vol",{alvo:"aux",volume:v}).then(mzErro),ontap:()=>mzMudo("aux")});
-  K.game.set(50);D.k=K;
-  [["GAME",185,462],["CHAT",362,446],["OUTPUT",532,420],["MIC",212,676],["AUX",450,654]].forEach(t=>{if(t[0]==="GAME"||t[0]==="CHAT")mzSvgTxt(svg,t[1],t[2],t[0],24,"#4a4a58");else{}});
-  mzSvgTxt(svg,532,413,"OUTPUT",23);mzSvgTxt(svg,212,668,"MIC",23);mzSvgTxt(svg,450,646,"AUX",23);
-  [["−",462,404],["+",603,394],["−",130,640],["+",294,648],["−",372,636],["+",524,624]].forEach(t=>mzSvgTxt(svg,t[1],t[2],t[0],30,"#555","middle","500"));
-  // ajusta posição das leituras (abaixo dos rótulos)
-  svg.querySelectorAll(".vt").forEach((v,i)=>{const pos=[[268,336],[532,436],[212,694],[450,672]];v.setAttribute("x",pos[i][0]);v.setAttribute("y",pos[i][1]);});
+  K.game=mzCanalSvg(svg,{y:262,nome:"GAME",min:0,max:100,valor:50,centro:50,fmt:v=>v<47?"mais game":(v>53?"mais chat":"centro"),onchange:v=>post("/api/mesa/balanco",{valor:v}).then(mzErro)});
+  K.out=mzCanalSvg(svg,{y:384,nome:"OUTPUT",min:0,max:100,valor:50,onchange:v=>post("/api/mesa/vol",{alvo:"saida",volume:v}).then(mzErro),onmudo:()=>mzMudo("saida")});
+  K.mic=mzCanalSvg(svg,{y:506,nome:"MIC",min:0,max:100,valor:50,onchange:v=>post("/api/mesa/vol",{alvo:"mic",volume:v}).then(mzErro),onmudo:()=>mzMudo("mic")});
+  K.aux=mzCanalSvg(svg,{y:628,nome:"AUX",min:0,max:100,valor:50,onchange:v=>post("/api/mesa/vol",{alvo:"aux",volume:v}).then(mzErro),onmudo:()=>mzMudo("aux")});
+  D.k=K;
   // voice changer
   const vc=document.createElementNS(SVGNS,"g");vc.setAttribute("class","mzB");
   vc.innerHTML='<rect id="mzVcR" x="826" y="168" width="156" height="90" rx="45" fill="#111" stroke="#2c2c34" stroke-width="3"/><text x="904" y="205" text-anchor="middle" font-size="22" font-weight="700" fill="#b88cff" pointer-events="none" letter-spacing="1">VOICE</text><text x="904" y="233" text-anchor="middle" font-size="22" font-weight="700" fill="#b88cff" pointer-events="none" letter-spacing="1">CHANGER</text>';
@@ -5267,7 +5283,7 @@ function mzDevAtualizar(j){
   if(livre){K.game.set(j.cfg.balanco);K.game.desativar(!j.pycaw);
     [["out","saida"],["mic","mic"],["aux","aux"]].forEach(p=>{const x=v[p[1]];if(x){K[p[0]].desativar(false);K[p[0]].set(x.v)}else K[p[0]].desativar(true)})}
   K.out.mudo(v.saida&&v.saida.mudo);K.mic.mudo(v.mic&&v.mic.mudo);K.aux.mudo(v.aux&&v.aux.mudo);
-  D.pilula.setAttribute("fill",(v.mic&&v.mic.mudo)?"#ff3347":"#e5e5ec");
+  D.pilula.setAttribute("fill",(v.mic&&v.mic.mudo)?"#ff3347":"#e5e5ec");D.pt.textContent=(j.motor.ligado&&j.motor.cabo_ativo)?"→ DISCORD":"";
   const lig=j.motor.ligado;D.vc.querySelector("#mzVcR").setAttribute("stroke",lig?"#9b5cff":"#2c2c34");D.vc.setAttribute("filter",lig?"url(#mzGlow)":"");
   Object.keys(D.ef).forEach(k=>{const on=lig&&j.cfg.efeito===k,x=D.ef[k];x.c.setAttribute("fill",on?"#8a3dff":"#9a9aaa");x.c.setAttribute("r",on?9:7);x.c.setAttribute("filter",on?"url(#mzGlow)":"");x.t.setAttribute("fill",on?"#6b21d6":"#4a4a58")});
   D.b.mon.on(!!j.cfg.monitor);D.b.gate.on(!!j.cfg.gate);D.b.eq.on((j.cfg.eq||0)>0);D.b.setup.on(false);
@@ -9830,6 +9846,9 @@ class _Efeitos:
         self.ana = _np.zeros(2048, dtype=_np.float32)        # janela de análise do autotune
         self.r_atual = 1.0
         self.f0_ult = 0.0
+        self.f0_hist = []                                    # últimas detecções (mediana = menos tremida)
+        self.sem_voz = 0                                     # blocos seguidos sem detectar voz
+        self.rin = 0.0; self.rout = 0.0; self.g = 1.0        # igualador de volume (todos os efeitos saem no volume da sua voz)
         self.tom = 0; self.escala = "cromatica"; self.forca = 0.6   # 0 suave .. 1 duro (T-Pain)
 
     def _tempo(self, x):
@@ -9881,13 +9900,17 @@ class _Efeitos:
             self.ana = _np.concatenate([self.ana[n:], x]) if n < len(self.ana) else x[-len(self.ana):].copy()
             f0 = self._f0()
             if f0 > 0:
+                self.f0_hist = (self.f0_hist + [f0])[-3:]
+                f0 = float(_np.median(self.f0_hist)); self.sem_voz = 0
                 alvo = self._alvo_autotune(f0)
                 r = float(_np.clip(alvo / f0, 0.7, 1.42))
                 r = 1.0 + (r - 1.0) * (0.35 + 0.65 * self.forca)
                 self.f0_ult = f0
+                alfa = 0.25 + 0.6 * self.forca               # mais forte = troca de nota mais rápido
             else:
-                r = 1.0
-            alfa = 0.25 + 0.7 * self.forca                    # mais forte = troca de nota mais rápido
+                self.sem_voz += 1
+                if self.sem_voz < 4: r = self.r_atual; alfa = 0.0          # segura a correção por ~40-80 ms (evita tremida)
+                else: r = 1.0; alfa = 0.15; self.f0_hist = []             # sem voz: volta devagar ao tom normal
             self.r_atual += alfa * (r - self.r_atual)
             y = self.pitch(x, self.r_atual)
         elif nome == "homem":
@@ -9898,9 +9921,9 @@ class _Efeitos:
             y = self.pitch(x, _SEMI(8.5))
             y = y + 0.15 * self.pitch2(x, _SEMI(12.0))
         elif nome == "monstro":
-            y = self.pitch(x, _SEMI(-8.0)) + 0.55 * self.pitch2(x, _SEMI(-12.0))
-            y = _np.tanh(2.2 * y) / _np.tanh(2.2) * 0.9
-            y = self.lp_mon(y) * 1.3
+            y = self.pitch(x, _SEMI(-8.0)) + 0.5 * self.pitch2(x, _SEMI(-12.0))
+            y = _np.tanh(1.7 * y) / _np.tanh(1.7)
+            y = self.lp_mon(y)
         elif nome == "elder":
             t = self._tempo(x)
             r = _SEMI(-1.0) * (1.0 + 0.035 * float(_np.sin(2 * _np.pi * 5.2 * t[0])))
@@ -9910,15 +9933,50 @@ class _Efeitos:
         elif nome == "robo":
             t = self._tempo(x)
             y = x * _np.sin(2 * _np.pi * 62.0 * t).astype(_np.float32)
-            y = _np.round(y * 40.0) / 40.0                     # quantização leve = voz metálica
-            y = y * 1.8
+            y = _np.round(y * 90.0) / 90.0                     # quantização leve = voz metálica
         elif nome == "megafone":
             y = self.lp_mega(self.hp_mega(x))
-            y = _np.tanh(5.0 * y) * 0.8
+            y = _np.tanh(3.0 * y) / _np.tanh(3.0)
         else:
             y = x
         self.n += n
-        return _np.clip(y, -1.0, 1.0).astype(_np.float32)
+        if nome != "normal": y = self._volume(x, y)
+        return self._limitar(y)
+
+    def _volume(self, x, y):
+        """Deixa o efeito no mesmo volume da sua voz (Monstro/Megafone estouravam, Idoso saía baixo)."""
+        ri = float(_np.sqrt(_np.mean(x * x))); ro = float(_np.sqrt(_np.mean(y * y)))
+        self.rin += (0.25 if ri > self.rin else 0.05) * (ri - self.rin)
+        self.rout += (0.25 if ro > self.rout else 0.05) * (ro - self.rout)
+        if self.rin > 0.003 and self.rout > 0.0005:
+            alvo = float(_np.clip(self.rin / self.rout, 0.2, 5.0))
+            self.g += 0.12 * (alvo - self.g)
+        return y * self.g
+
+    @staticmethod
+    def _limitar(y):
+        a = _np.abs(y); k = 0.8
+        y = _np.where(a > k, _np.sign(y) * (k + (1 - k) * _np.tanh((a - k) / (1 - k))), y)
+        return y.astype(_np.float32)
+
+
+class _Resamp:
+    """Troca de taxa de amostragem contínua entre blocos (sem estalo na emenda de cada bloco)."""
+    def __init__(self, r_in, r_out):
+        self.ratio = float(r_in) / float(r_out)
+        self.igual = int(r_in) == int(r_out)
+        self.buf = _np.zeros(0, dtype=_np.float32); self.pos = 0.0
+
+    def __call__(self, x):
+        if self.igual: return x
+        buf = _np.concatenate([self.buf, x.astype(_np.float32, copy=False)])
+        if len(buf) < 2: self.buf = buf; return _np.zeros(0, dtype=_np.float32)
+        n = int(_np.floor((len(buf) - 1 - self.pos) / self.ratio)) + 1
+        if n <= 0: self.buf = buf; return _np.zeros(0, dtype=_np.float32)
+        y = _np.interp(self.pos + _np.arange(n) * self.ratio, _np.arange(len(buf)), buf).astype(_np.float32)
+        nova = self.pos + n * self.ratio; cons = int(nova)
+        self.buf = buf[cons:]; self.pos = nova - cons
+        return y
 
 
 # ============================================================
@@ -9942,7 +10000,7 @@ MESA_IGNORAR = {"rotacontrol.exe"}
 _MESA = {"cfg": None, "ligado": False, "pico_mic": 0.0, "pico_saida": 0.0, "erro": "",
          "reabrir": False, "saidas": [], "taxa": 0,
          "amostras": [None, None, None, None], "amostras_ok": False, "tocando": [],
-         "gravando": -1, "grav_slot": -1, "grav_buf": [], "grav_rate": 0, "aviso": "", "stat": {}}
+         "gravando": -1, "grav_slot": -1, "grav_buf": [], "grav_rate": 0, "aviso": "", "aviso_sil": "", "stat": {}, "pico_cabo": 0.0, "cabo_nome": ""}
 _MESA_SAMP = threading.RLock()
 AMOSTRA_MAX_S = 15
 _MESA_ENG = {"thread": None, "saida_th": None, "tentou": 0.0, "lock": threading.Lock()}
@@ -9956,6 +10014,7 @@ def _mesa_cfg():
     if isinstance(salvo, dict):
         for k in MESA_PADRAO:
             if k in salvo: c[k] = salvo[k]
+    c["monitor"] = False                                  # monitor e voice changer sempre começam desligados
     return c
 
 
@@ -9964,7 +10023,7 @@ _MESA["cfg"] = _mesa_cfg()
 
 def _mesa_salvar(parcial):
     c = _mesa_cfg(); c.update(parcial)
-    ESTADO["mesa"] = c; salvar_config(); _MESA["cfg"] = c
+    ESTADO["mesa"] = dict(c, monitor=False); salvar_config(); _MESA["cfg"] = c
     return c
 
 
@@ -10032,17 +10091,13 @@ def _mesa_abrir(pa, info, entrada):
     raise ultimo or Exception("nao foi possivel abrir " + str(info.get("name")))
 
 
-def _mesa_bytes_saida(y, rate_in, rate_out, ch):
-    if rate_out != rate_in and len(y) > 1:
-        n2 = max(1, int(round(len(y) * rate_out / float(rate_in))))
-        y = _np.interp(_np.linspace(0, len(y) - 1, n2), _np.arange(len(y)), y)
+def _mesa_bytes_saida(y, rs, ch):
+    y = rs(y)
     s = _np.clip(y * 32767.0, -32768, 32767).astype(_np.int16)
     if ch > 1: s = _np.repeat(s[:, None], ch, axis=1).reshape(-1)
     return s.tobytes()
 
 
-
-# ---------- amostras Custom A-D (grava até 15 s do microfone e toca de volta) ----------
 def _mesa_pasta_amostras():
     d = os.path.join(pasta_dados(), "amostras")
     try: os.makedirs(d, exist_ok=True)
@@ -10119,14 +10174,19 @@ def api_mesa_niveis():
     if b: return b
     _mesa_garantir()
     return jsonify(mic=round(_mesa_nivel(_MESA["pico_mic"]), 3), saida=round(_mesa_nivel(_MESA["pico_saida"]), 3),
-                   ligado=_MESA["ligado"])
+                   cabo=round(_mesa_nivel(_MESA["pico_cabo"]), 3), ligado=_MESA["ligado"])
 
 
 @app.route("/api/mesa/set", methods=["POST"])
 def api_mesa_set():
     b = exigir_auth()
     if b: return b
-    d = request.get_json(force=True, silent=True) or {}
+    try: return _mesa_set_impl(request.get_json(force=True, silent=True) or {})
+    except Exception as e:
+        _mesa_log("set", e); return jsonify(erro=str(e))
+
+
+def _mesa_set_impl(d):
     novo = {}; reabrir = False
     if "efeito" in d:
         if d["efeito"] not in _Efeitos.EFEITOS: return jsonify(erro="efeito invalido")
@@ -10218,7 +10278,7 @@ def _mesa_log(msg, exc=None):
 # de travamento com comtypes. Aqui tudo roda numa thread dedicada; as rotas só pedem e leem o cache.
 _COMW = {"q": queue.Queue(), "th": None, "lock": threading.Lock()}
 _MESA_CACHE = {"t": 0.0, "vol": {"mic": None, "aux": None, "saida": None}, "vol_erro": {}, "disp": None,
-               "disp_erro": "", "fonte_medidor": "", "medidor_erro": ""}
+               "disp_erro": "", "fonte_medidor": "", "medidor_erro": "", "erro_com": ""}
 
 
 def _comw_iniciar():
@@ -10312,11 +10372,30 @@ def _w_medidor_iface():
     return ctypes.cast(iface, ctypes.POINTER(cls))
 
 
+_EPC = {}
+
+
+def _w_ep_cache(fluxo, nome=""):
+    """Reaproveita a interface do dispositivo (resolver o dispositivo é lento; ler/gravar volume é rápido)."""
+    k = (fluxo, nome); h = _EPC.get(k); agora = time.time()
+    if h is not None and agora - h[1] < 8.0: return h[0]
+    ev = _w_ep(fluxo, nome); _EPC[k] = (ev, agora)
+    return ev
+
+
+def _w_com_ep(fluxo, nome, fn):
+    """Roda fn(ev); se o dispositivo mudou/sumiu, resolve de novo e tenta mais uma vez."""
+    try: return fn(_w_ep_cache(fluxo, nome))
+    except Exception:
+        _EPC.pop((fluxo, nome), None)
+        return fn(_w_ep_cache(fluxo, nome))
+
+
 def _w_vol_ler(fluxo, nome, chave):
     try:
-        ev = _w_ep(fluxo, nome)
+        r = _w_com_ep(fluxo, nome, lambda ev: {"v": int(round(float(ev.GetMasterVolumeLevelScalar()) * 100)), "mudo": bool(ev.GetMute())})
         _MESA_CACHE["vol_erro"].pop(chave, None)
-        return {"v": int(round(float(ev.GetMasterVolumeLevelScalar()) * 100)), "mudo": bool(ev.GetMute())}
+        return r
     except Exception as e:
         msg = "%s: %s" % (type(e).__name__, e)
         if _MESA_CACHE["vol_erro"].get(chave) != msg: _mesa_log("volume " + chave, e)
@@ -10422,7 +10501,7 @@ def _w_medidor_soltar(est):
 
 def _comw_loop():
     _com_init()
-    est = {"meter": None, "fila": None, "tent": 0.0, "t_vol": 0.0, "t_disp": 0.0}
+    est = {"meter": None, "fila": None, "tent": 0.0, "t_vol": 0.0, "t_disp": 0.0, "cabo_m": None, "cabo_t": 0.0}
     while True:
         try:
             quer = _tem_interesse("mesa", 6.0); quer_d = _tem_interesse("deck", 6.0)
@@ -10433,28 +10512,32 @@ def _comw_loop():
                 try: box["r"] = fn(*args)
                 except Exception as e: box["e"] = e; _mesa_log("áudio: " + getattr(fn, "__name__", "?"), e)
                 ev.set()
+            _w_pendentes()                                   # volumes/balanço pedidos pelo celular: sempre primeiro
             agora = time.time()
-            if quer: _w_medidor(est)
+            if quer: _w_medidor(est); _w_medidor_cabo(est)
             elif est["meter"] is not None or est["fila"] is not None: _w_medidor_soltar(est)
-            if (quer or quer_d) and agora - est["t_vol"] > 0.6: est["t_vol"] = agora; _w_atualizar_vol()
-            if (quer or _MESA_CACHE["disp"] is None) and agora - est["t_disp"] > 3.0: est["t_disp"] = agora; _w_atualizar_disp()
+            if not _COMW["q"].empty(): continue              # tem pedido esperando: deixa as leituras pra depois
+            if (quer or quer_d) and agora - est["t_vol"] > 0.7: est["t_vol"] = agora; _w_atualizar_vol()
+            if (quer or _MESA_CACHE["disp"] is None) and agora - est["t_disp"] > 5.0: est["t_disp"] = agora; _w_atualizar_disp()
+            _w_salvar_depois()
         except Exception as e:
             _mesa_log("thread de áudio", e); time.sleep(0.5)
 
 
-def _w_vol_set(alvo, volume, mudo):
+def _w_vol_set(alvo, volume, mudo, atualizar=True):
     fluxo, nome = _mesa_alvo(alvo)
-    ev = _w_ep(fluxo, nome)
-    if volume is not None:
-        ev.SetMasterVolumeLevelScalar(max(0.0, min(100.0, float(volume))) / 100.0, None)
-        if float(volume) > 0 and mudo is None and ev.GetMute(): ev.SetMute(0, None)
-    if mudo is not None: ev.SetMute(1 if mudo else 0, None)
-    _w_atualizar_vol()
+    def fazer(ev):
+        if volume is not None:
+            ev.SetMasterVolumeLevelScalar(max(0.0, min(100.0, float(volume))) / 100.0, None)
+            if float(volume) > 0 and mudo is None and ev.GetMute(): ev.SetMute(0, None)
+        if mudo is not None: ev.SetMute(1 if mudo else 0, None)
+    _w_com_ep(fluxo, nome, fazer)
+    if atualizar: _w_atualizar_vol()
 
 
 def _w_toggle_mudo(alvo):
     fluxo, nome = _mesa_alvo(alvo)
-    ev = _w_ep(fluxo, nome); ev.SetMute(0 if ev.GetMute() else 1, None)
+    _w_com_ep(fluxo, nome, lambda ev: ev.SetMute(0 if ev.GetMute() else 1, None))
     _w_atualizar_vol()
 
 
@@ -10480,6 +10563,106 @@ def _w_balanco(valor):
                 if nome not in _MESA_BASE: _MESA_BASE[nome] = float(vol.GetMasterVolume())
                 vol.SetMasterVolume(max(0.0, min(1.0, _MESA_BASE[nome] * g)), None)
         except Exception: continue
+
+
+_PEND = {"lock": threading.Lock(), "vol": {}, "balanco": None, "salvar_t": 0.0}
+
+
+def _mesa_pedir_vol(alvo, volume, mudo):
+    """Não espera o Windows: guarda o pedido (o último valor vence) e a thread do Windows aplica em seguida."""
+    with _PEND["lock"]:
+        p = _PEND["vol"].setdefault(alvo, {"volume": None, "mudo": None})
+        if volume is not None: p["volume"] = float(volume)
+        if mudo is not None: p["mudo"] = bool(mudo)
+    v = _MESA_CACHE["vol"].get(alvo)                       # otimista: a próxima leitura já mostra o valor novo
+    if v:
+        if volume is not None: v["v"] = int(round(float(volume)))
+        if mudo is not None: v["mudo"] = bool(mudo)
+    _comw_iniciar(); _COMW["q"].put((lambda: None, (), {}, threading.Event()))
+
+
+def _mesa_pedir_balanco(valor):
+    v = max(0, min(100, int(valor)))
+    with _PEND["lock"]: _PEND["balanco"] = v
+    _MESA["cfg"]["balanco"] = v
+    _comw_iniciar(); _COMW["q"].put((lambda: None, (), {}, threading.Event()))
+
+
+def _w_pendentes():
+    with _PEND["lock"]:
+        vol = _PEND["vol"]; _PEND["vol"] = {}
+        bal = _PEND["balanco"]; _PEND["balanco"] = None
+    for alvo, p in vol.items():
+        try: _w_vol_set(alvo, p["volume"], p["mudo"], atualizar=False); _MESA_CACHE["erro_com"] = ""
+        except Exception as e:
+            _MESA_CACHE["erro_com"] = "Não consegui mudar o volume (%s): %s" % (alvo, e); _mesa_log("aplicar volume " + alvo, e)
+    if bal is not None:
+        try: _w_balanco(bal); _MESA_CACHE["erro_com"] = ""; _PEND["salvar_t"] = time.time()
+        except Exception as e:
+            _MESA_CACHE["erro_com"] = "Não consegui mexer no Game⇄Chat: %s" % e; _mesa_log("aplicar balanço", e)
+    return bool(vol) or bal is not None
+
+
+def _w_salvar_depois():
+    """Grava no disco só depois que a pessoa parou de mexer (e guarda o volume original dos apps)."""
+    if _PEND["salvar_t"] and time.time() - _PEND["salvar_t"] > 1.2:
+        _PEND["salvar_t"] = 0.0
+        try:
+            ESTADO["mesa_base"] = dict(_MESA_BASE); _mesa_salvar({"balanco": int(_MESA["cfg"]["balanco"])})
+        except Exception as e: _mesa_log("salvar balanço", e)
+
+
+def _w_restaurar_base():
+    """Se o programa foi fechado à força com o Game⇄Chat fora do centro, devolve o volume original dos apps."""
+    base = ESTADO.get("mesa_base")
+    if not isinstance(base, dict) or not base: return
+    for s_ in AudioUtilities.GetAllSessions():
+        try:
+            proc = getattr(s_, "Process", None)
+            n = proc.name().lower() if proc is not None else ""
+            if n in base: s_.SimpleAudioVolume.SetMasterVolume(float(base[n]), None)
+        except Exception: continue
+    ESTADO["mesa_base"] = None; _mesa_salvar({"balanco": 50}); _MESA_BASE.clear()
+
+
+def _w_medidor_cabo(est):
+    """Nível do que está sendo enviado pro cabo virtual (o que o Discord/jogo vai ouvir)."""
+    nome = _MESA.get("cabo_nome") or ""
+    if not nome or "cabo" not in _MESA["saidas"]:
+        est["cabo_m"] = None; _MESA["pico_cabo"] *= 0.8; return
+    agora = time.time()
+    if est["cabo_m"] is None and agora - est["cabo_t"] > 3.0:
+        est["cabo_t"] = agora
+        try:
+            cls = _w_meter_cls()
+            for dv in AudioUtilities.GetAllDevices():
+                if str(getattr(dv, "id", "")).startswith("{0.0.0.") and str(getattr(dv, "FriendlyName", "")) == nome:
+                    iface = getattr(dv, "_dev", dv).Activate(cls._iid_, CLSCTX_ALL, None)
+                    est["cabo_m"] = ctypes.cast(iface, ctypes.POINTER(cls)); break
+        except Exception as e: _mesa_log("medidor do cabo", e)
+    pico = 0.0
+    if est["cabo_m"] is not None:
+        try: pico = float(est["cabo_m"].GetPeakValue())
+        except Exception: est["cabo_m"] = None
+    _MESA["pico_cabo"] = max(pico, _MESA["pico_cabo"] * 0.86)
+
+
+def _mesa_encerrar():
+    """Ao fechar o programa: desliga voz/monitor, solta o cabo e devolve o volume dos apps (Game⇄Chat)."""
+    try:
+        _MESA["ligado"] = False; _MESA["cfg"]["monitor"] = False; _MESA["reabrir"] = True
+        with _INTERESSE_LOCK: _INTERESSE["mesa"] = 0
+    except Exception: pass
+    try:
+        if _MESA_BASE or int(_MESA["cfg"]["balanco"]) != 50:
+            with _PEND["lock"]: _PEND["balanco"] = None
+            _comw_call(_w_balanco, 50, timeout=2.5); _MESA["cfg"]["balanco"] = 50
+            ESTADO["mesa_base"] = None; _mesa_salvar({"balanco": 50})
+    except Exception: pass
+    try:
+        t = _MESA_ENG["thread"]
+        if t is not None and t.is_alive(): t.join(1.0)
+    except Exception: pass
 
 
 def _mesa_garantir():
@@ -10518,7 +10701,8 @@ def api_mesa_estado():
              "efeitos": list(_Efeitos.EFEITOS), "escalas": list(NOTAS_ESCALAS.keys()), "disp": disp,
              "erro_disp": _MESA_CACHE["disp_erro"], "vol": dict(_MESA_CACHE["vol"]),
              "motor": {"rodando": bool(thr and thr.is_alive()), "ligado": _MESA["ligado"], "erro": _MESA["erro"],
-                       "aviso": _MESA.get("aviso", ""), "saidas": list(_MESA["saidas"]), "mic": (_MESA.get("stat") or {}).get("mic", "")},
+                       "aviso": (_MESA.get("aviso_sil") or _MESA.get("aviso") or ""), "erro_com": _MESA_CACHE.get("erro_com", ""),
+                       "cabo_ativo": "cabo" in _MESA["saidas"], "cabo_nome": _MESA.get("cabo_nome", ""), "saidas": list(_MESA["saidas"]), "mic": (_MESA.get("stat") or {}).get("mic", "")},
              "amostras": [{"tem": a is not None, "seg": (round(len(a[0]) / float(a[1]), 1) if a else 0)} for a in _MESA["amostras"]],
              "gravando": _MESA["gravando"]}
         return jsonify(r)
@@ -10533,7 +10717,8 @@ def api_mesa_vol():
     d = request.get_json(force=True, silent=True) or {}
     try:
         _mesa_alvo(d.get("alvo"))
-        _comw_call(_w_vol_set, d.get("alvo"), d.get("volume"), d.get("mudo"))
+        vol = d.get("volume"); mudo = d.get("mudo")
+        _mesa_pedir_vol(d.get("alvo"), None if vol is None else max(0.0, min(100.0, float(vol))), None if mudo is None else bool(mudo))
         return jsonify(ok=True)
     except Exception as e: return jsonify(erro=str(e))
 
@@ -10544,8 +10729,7 @@ def api_mesa_balanco():
     if b: return b
     d = request.get_json(force=True, silent=True) or {}
     try:
-        v = max(0, min(100, int(d.get("valor", 50))))
-        _comw_call(_w_balanco, v); _mesa_salvar({"balanco": v})
+        _mesa_pedir_balanco(int(d.get("valor", 50)))
         return jsonify(ok=True)
     except Exception as e: return jsonify(erro=str(e))
 
@@ -10608,7 +10792,7 @@ def api_mesa_diag():
 def _mesa_motor():
     pa = None; ent = None; outs = {}
     try:
-        _MESA["erro"] = ""; _MESA["aviso"] = ""
+        _MESA["erro"] = ""; _MESA["aviso"] = ""; _MESA["aviso_sil"] = ""
         while True:
             _MESA["reabrir"] = False
             _mesa_fechar_st(ent); ent = None
@@ -10632,15 +10816,15 @@ def _mesa_motor():
                     nome_cabo = cfg["cabo"] or _mesa_achar_cabo(_mesa_nomes_saida_pa(pa, w))
                     if nome_cabo:
                         st, ch, rt = _mesa_abrir(pa, _mesa_info(pa, w, nome_cabo, False), False)
-                        outs["cabo"] = (st, ch, rt); ativas.append("cabo")
+                        outs["cabo"] = (st, ch, rt, _Resamp(rate_in, rt)); ativas.append("cabo"); _MESA["cabo_nome"] = nome_cabo
                 if cfg["monitor"]:
                     st, ch, rt = _mesa_abrir(pa, _mesa_info(pa, w, cfg["fone"], False), False)
-                    outs["fone"] = (st, ch, rt); ativas.append("fone")
+                    outs["fone"] = (st, ch, rt, _Resamp(rate_in, rt)); ativas.append("fone")
             except Exception as e:
                 _MESA["erro"] = "Não consegui abrir a saída de áudio: " + str(e); _mesa_log("abrir saída", e)
             _MESA["saidas"] = ativas; _MESA["taxa"] = rate_in
             ef = _Efeitos(rate_in)
-            frames = max(128, rate_in // 100)
+            frames = max(256, rate_in // 50)                 # blocos de 20 ms: mais estável que 10 ms
             g_ant = 1.0
             while not _MESA["reabrir"]:
                 cfg = _MESA["cfg"]
@@ -10655,10 +10839,10 @@ def _mesa_motor():
                 _MESA["pico_mic"] = max(pico, _MESA["pico_mic"] * 0.86)
                 stt = _MESA["stat"]; stt["blocos"] += 1
                 if pico > stt["max"]: stt["max"] = pico
-                if stt["blocos"] == 400:
-                    _MESA["aviso"] = ("" if stt["max"] > 0.0005 else
+                if stt["blocos"] == 200:
+                    _MESA["aviso_sil"] = ("" if stt["max"] > 0.0005 else
                         "O microfone abriu, mas só chega silêncio. Veja se ele não está mudo e se o Windows permite apps de área de trabalho usarem o microfone (Configurações > Privacidade > Microfone).")
-                if stt["blocos"] > 400 and stt["max"] > 0.0005 and _MESA["aviso"]: _MESA["aviso"] = ""
+                if stt["blocos"] > 200 and stt["max"] > 0.0005 and _MESA["aviso_sil"]: _MESA["aviso_sil"] = ""
                 if _MESA["gravando"] >= 0:
                     _MESA["grav_rate"] = rate_in; _MESA["grav_buf"].append(a.copy())
                     if sum(len(x) for x in _MESA["grav_buf"]) >= rate_in * AMOSTRA_MAX_S: _mesa_gravacao_fechar()
@@ -10671,8 +10855,8 @@ def _mesa_motor():
                     g_novo = 1.0 if pico >= 10.0 ** (gate / 20.0) else 0.0
                     y = y * _np.linspace(g_ant, g_novo, len(y), dtype=_np.float32); g_ant = g_novo
                 y = _mesa_misturar(y, rate_in)
-                for nome, (st, ch, rt) in list(outs.items()):
-                    try: st.write(_mesa_bytes_saida(y, rate_in, rt, ch))
+                for nome, (st, ch, rt, rs) in list(outs.items()):
+                    try: st.write(_mesa_bytes_saida(y, rs, ch))
                     except Exception as e:
                         _MESA["erro"] = "Falha numa saída de áudio (" + nome + "): " + str(e); _mesa_log("escrever saída " + nome, e)
                         _mesa_fechar_st(st); outs.pop(nome, None)
@@ -10681,6 +10865,7 @@ def _mesa_motor():
     finally:
         _mesa_fechar_st(ent)
         for o in outs.values(): _mesa_fechar_st(o[0])
+        _MESA["cabo_nome"] = ""
         try:
             if pa is not None: pa.terminate()
         except Exception: pass
@@ -10897,6 +11082,30 @@ def api_deck_estado():
         return jsonify(r)
     except Exception as e:
         _mesa_log("deck estado", e); return jsonify(erro=str(e))
+
+
+@app.route("/api/mesa/abrir_cabo", methods=["POST"])
+def api_mesa_abrir_cabo():
+    b = exigir_auth()
+    if b: return b
+    try:
+        webbrowser.open("https://vb-audio.com/Cable/")
+        return jsonify(ok=True)
+    except Exception as e: return jsonify(erro=str(e))
+
+
+import atexit as _atexit_mesa
+try: _atexit_mesa.register(_mesa_encerrar)
+except Exception: pass
+
+
+def _mesa_boot():
+    try:
+        if ESTADO.get("mesa_base"): _comw_call(_w_restaurar_base, timeout=8.0)
+    except Exception as e: _mesa_log("restaurar volumes do Game⇄Chat", e)
+
+
+_t_boot = threading.Timer(5.0, _mesa_boot); _t_boot.daemon = True; _t_boot.start()
 
 
 if __name__ == "__main__":
