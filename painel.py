@@ -10185,6 +10185,7 @@ def _mesa_info(pa, w, nome, entrada):
 
 
 def _mesa_abrir(pa, info, entrada):
+    """Abre o dispositivo. Tenta 16 bits e, se o Windows recusar, float32. Devolve (stream, canais, taxa, formato)."""
     rate = int(info["defaultSampleRate"])
     maxc = int(info["maxInputChannels" if entrada else "maxOutputChannels"])
     ordem = (maxc, 1, 2) if entrada else (2, maxc, 1)
@@ -10192,19 +10193,22 @@ def _mesa_abrir(pa, info, entrada):
     for ch in ordem:
         if 1 <= ch <= maxc and ch not in tent: tent.append(ch)
     ultimo = None
-    for ch in tent:
-        try:
-            kw = dict(format=_pyaw.paInt16, channels=ch, rate=rate, frames_per_buffer=max(128, rate // 100))
-            if entrada: st = pa.open(input=True, input_device_index=int(info["index"]), **kw)
-            else: st = pa.open(output=True, output_device_index=int(info["index"]), **kw)
-            return st, ch, rate
-        except Exception as e: ultimo = e
+    for fmt, pafmt in (("i16", _pyaw.paInt16), ("f32", getattr(_pyaw, "paFloat32", None))):
+        if pafmt is None: continue
+        for ch in tent:
+            try:
+                kw = dict(format=pafmt, channels=ch, rate=rate, frames_per_buffer=max(128, rate // 100))
+                if entrada: st = pa.open(input=True, input_device_index=int(info["index"]), **kw)
+                else: st = pa.open(output=True, output_device_index=int(info["index"]), **kw)
+                return st, ch, rate, fmt
+            except Exception as e: ultimo = e
     raise ultimo or Exception("nao foi possivel abrir " + str(info.get("name")))
 
 
-def _mesa_bytes_saida(y, rs, ch):
+def _mesa_bytes_saida(y, rs, ch, fmt="i16"):
     y = rs(y)
-    s = _np.clip(y * 32767.0, -32768, 32767).astype(_np.int16)
+    if fmt == "f32": s = _np.clip(y, -1.0, 1.0).astype(_np.float32)
+    else: s = _np.clip(y * 32767.0, -32768, 32767).astype(_np.int16)
     if ch > 1: s = _np.repeat(s[:, None], ch, axis=1).reshape(-1)
     return s.tobytes()
 
@@ -10365,6 +10369,13 @@ def _mesa_amostra_acao(slot, acao):
 
 # ---------- log do áudio (aparece no Diagnóstico e fica em audio_log.txt) ----------
 _MESA_LOG = deque(maxlen=14)
+_MESA_TEMPOS = {}
+
+
+def _lento(nome, t0):
+    ms = (time.time() - t0) * 1000.0
+    _MESA_TEMPOS[nome] = int(ms)
+    if ms > 600: _mesa_log("operação lenta: %s levou %d ms" % (nome, ms))
 
 
 def _mesa_log(msg, exc=None):
@@ -10424,38 +10435,39 @@ def _w_id(dev):
     return str(i) if i else str(dev.GetId())
 
 
+def _w_enum_ativos():
+    """Só os dispositivos ATIVOS. O padrão do pycaw lista todos que o Windows já viu (dezenas, lendo cada propriedade) e leva segundos."""
+    try: return AudioUtilities.GetAllDevices(device_state=1)
+    except TypeError: return AudioUtilities.GetAllDevices()
+
+
+def _w_ativar(raw, cls):
+    iface = raw.Activate(cls._iid_, CLSCTX_ALL, None)
+    try: return iface.QueryInterface(cls)
+    except Exception: return ctypes.cast(iface, ctypes.POINTER(cls))
+
+
 def _w_ep(fluxo, nome=""):
-    """Interface de volume de um dispositivo (fluxo 'entrada' ou 'saida'; nome vazio = padrão do Windows)."""
+    """Interface de volume do dispositivo (fluxo 'entrada'/'saida'; nome vazio = padrão do Windows). Rápido: não lista nada."""
     if not PYCAW_OK: raise Exception("pycaw nao instalado")
+    enum = _mm_enum(); raw = None
     if nome:
         alvo = nome.lower(); pref = "{0.0.1." if fluxo == "entrada" else "{0.0.0."
-        for dv in AudioUtilities.GetAllDevices():
-            did = str(getattr(dv, "id", "") or "")
-            if not did.startswith(pref): continue
-            fn = str(getattr(dv, "FriendlyName", "") or "").lower()
-            if fn and (alvo in fn or fn in alvo):
-                ev = getattr(dv, "EndpointVolume", None)
-                if ev is not None: return ev
-                iface = getattr(dv, "_dev", dv).Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-                return ctypes.cast(iface, ctypes.POINTER(IAudioEndpointVolume))
-    # dispositivo padrão do Windows: 1º o mesmo caminho que o resto do app já usa (funciona no seu pycaw)
-    if fluxo == "saida":
-        try:
-            ev = getattr(AudioUtilities.GetSpeakers(), "EndpointVolume", None)
-            if ev is not None: return ev
-        except Exception: pass
-    raw = None
-    try:
-        raw = _mm_enum().GetDefaultAudioEndpoint(1 if fluxo == "entrada" else 0, 1)     # 1 = capture, 0 = render; 1 = multimedia
-        did = _w_id(raw)
-        for dv in AudioUtilities.GetAllDevices():
-            if str(getattr(dv, "id", "") or "") == did:
-                ev = getattr(dv, "EndpointVolume", None)
-                if ev is not None: return ev
-    except Exception: pass
-    if raw is None: raw = _mm_enum().GetDefaultAudioEndpoint(1 if fluxo == "entrada" else 0, 1)
-    iface = raw.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)              # último recurso
-    return ctypes.cast(iface, ctypes.POINTER(IAudioEndpointVolume))
+        ids = _MESA_CACHE.get("ids") or {}
+        for n, did in ids.items():
+            if did.startswith(pref) and (alvo in n.lower() or n.lower() in alvo):
+                try: raw = enum.GetDevice(did)
+                except Exception: raw = None
+                break
+        if raw is None:
+            for dv in _w_enum_ativos():
+                did = str(getattr(dv, "id", "") or "")
+                fn = str(getattr(dv, "FriendlyName", "") or "").lower()
+                if did.startswith(pref) and fn and (alvo in fn or fn in alvo):
+                    ev = getattr(dv, "EndpointVolume", None)
+                    if ev is not None: return ev
+    if raw is None: raw = enum.GetDefaultAudioEndpoint(1 if fluxo == "entrada" else 0, 1)     # 1 = capture, 0 = render; 1 = multimedia
+    return _w_ativar(raw, IAudioEndpointVolume)
 
 
 def _w_meter_cls():
@@ -10478,9 +10490,7 @@ def _w_meter_cls():
 def _w_medidor_iface():
     if not PYCAW_OK: raise Exception("pycaw nao instalado")
     cls = _w_meter_cls()
-    raw = _mm_enum().GetDefaultAudioEndpoint(0, 1)
-    iface = raw.Activate(cls._iid_, CLSCTX_ALL, None)
-    return ctypes.cast(iface, ctypes.POINTER(cls))
+    return _w_ativar(_mm_enum().GetDefaultAudioEndpoint(0, 1), cls)
 
 
 _EPC = {}
@@ -10489,7 +10499,7 @@ _EPC = {}
 def _w_ep_cache(fluxo, nome=""):
     """Reaproveita a interface do dispositivo (resolver o dispositivo é lento; ler/gravar volume é rápido)."""
     k = (fluxo, nome); h = _EPC.get(k); agora = time.time()
-    if h is not None and agora - h[1] < 8.0: return h[0]
+    if h is not None and agora - h[1] < (30.0 if nome else 8.0): return h[0]
     ev = _w_ep(fluxo, nome); _EPC[k] = (ev, agora)
     return ev
 
@@ -10515,11 +10525,11 @@ def _w_vol_ler(fluxo, nome, chave):
 
 
 def _w_atualizar_vol():
-    cfg = _MESA["cfg"]
+    t0 = time.time(); cfg = _MESA["cfg"]
     _MESA_CACHE["vol"] = {"mic": _w_vol_ler("entrada", cfg["mic"], "mic"),
                           "aux": (_w_vol_ler("entrada", cfg["aux"], "aux") if cfg["aux"] else None),
                           "saida": _w_vol_ler("saida", "", "saida")}
-    _MESA_CACHE["t"] = time.time()
+    _MESA_CACHE["t"] = time.time(); _lento("ler volumes", t0)
 
 
 def _w_listar_pyaudio():
@@ -10542,22 +10552,23 @@ def _w_listar_pyaudio():
 
 
 def _w_atualizar_disp():
-    ent, sai, pad_ent, pad_sai, fonte, erro = [], [], "", "", "pycaw", ""
-    mapa = {}
+    t0 = time.time()
+    ent, sai, pad_ent, pad_sai, fonte, erro, ids = [], [], "", "", "pycaw", "", {}
     try:
-        for dv in AudioUtilities.GetAllDevices():
+        for dv in _w_enum_ativos():
             did = str(getattr(dv, "id", "") or "")
             st = getattr(dv, "state", None)
             try: ativo = (st is None) or int(getattr(st, "value", st)) == 1
             except Exception: ativo = "Active" in str(st)
             nome = str(getattr(dv, "FriendlyName", "") or "")
             if not ativo or not nome: continue
-            mapa[did] = nome
+            ids[nome] = did
             if did.startswith("{0.0.1.") and nome not in ent: ent.append(nome)
             elif did.startswith("{0.0.0.") and nome not in sai: sai.append(nome)
+        inv = {v: k for k, v in ids.items()}
         for fl, nm in ((1, "entrada"), (0, "saida")):
             try:
-                n = mapa.get(_w_id(_mm_enum().GetDefaultAudioEndpoint(fl, 1)), "")
+                n = inv.get(_w_id(_mm_enum().GetDefaultAudioEndpoint(fl, 1)), "")
                 if fl == 1: pad_ent = n
                 else: pad_sai = n
             except Exception as e: erro += " padrao-%s: %s;" % (nm, e)
@@ -10568,12 +10579,14 @@ def _w_atualizar_disp():
             e2, s2, pe2, ps2 = _w_listar_pyaudio()
             if not ent: ent, pad_ent = e2, (pad_ent or pe2)
             if not sai: sai, pad_sai = s2, (pad_sai or ps2)
-            fonte = "pycaw+pyaudio" if mapa else "pyaudio"
+            fonte = "pycaw+pyaudio" if ids else "pyaudio"
         except Exception as e:
             erro += " pyaudio: %s" % e; _mesa_log("listar dispositivos (pyaudio)", e)
+    if ids: _MESA_CACHE["ids"] = ids
     _MESA_CACHE["disp"] = {"entradas": ent, "saidas": sai, "mic_padrao": pad_ent, "saida_padrao": pad_sai,
                            "cabo": _mesa_achar_cabo(sai), "fonte": fonte}
     _MESA_CACHE["disp_erro"] = erro
+    _lento("listar dispositivos", t0)
 
 
 def _w_medidor(est):
@@ -10629,7 +10642,7 @@ def _comw_loop():
             elif est["meter"] is not None or est["fila"] is not None: _w_medidor_soltar(est)
             if not _COMW["q"].empty(): continue              # tem pedido esperando: deixa as leituras pra depois
             if (quer or quer_d) and agora - est["t_vol"] > 0.7: est["t_vol"] = agora; _w_atualizar_vol()
-            if (quer or _MESA_CACHE["disp"] is None) and agora - est["t_disp"] > 5.0: est["t_disp"] = agora; _w_atualizar_disp()
+            if (quer or _MESA_CACHE["disp"] is None) and agora - est["t_disp"] > 15.0: est["t_disp"] = agora; _w_atualizar_disp()
             _w_salvar_depois()
         except Exception as e:
             _mesa_log("thread de áudio", e); time.sleep(0.5)
@@ -10745,11 +10758,8 @@ def _w_medidor_cabo(est):
     if est["cabo_m"] is None and agora - est["cabo_t"] > 3.0:
         est["cabo_t"] = agora
         try:
-            cls = _w_meter_cls()
-            for dv in AudioUtilities.GetAllDevices():
-                if str(getattr(dv, "id", "")).startswith("{0.0.0.") and str(getattr(dv, "FriendlyName", "")) == nome:
-                    iface = getattr(dv, "_dev", dv).Activate(cls._iid_, CLSCTX_ALL, None)
-                    est["cabo_m"] = ctypes.cast(iface, ctypes.POINTER(cls)); break
+            did = (_MESA_CACHE.get("ids") or {}).get(nome)
+            if did: est["cabo_m"] = _w_ativar(_mm_enum().GetDevice(did), _w_meter_cls())
         except Exception as e: _mesa_log("medidor do cabo", e)
     pico = 0.0
     if est["cabo_m"] is not None:
@@ -10871,11 +10881,13 @@ def _mesa_diag_texto():
          "PYCAW_OK=%s | pyaudio=%s | numpy=%s | IAudioMeterInformation=%s" % (PYCAW_OK, _pyaw is not None, _np is not None, _IMeter is not None), ""]
     # teste ao vivo (na thread do Windows)
     for nome, fn in (("lista de dispositivos", _w_atualizar_disp), ("volumes", _w_atualizar_vol)):
-        try: _comw_call(fn, timeout=8.0); L.append("[ok] " + nome)
+        try:
+            t0 = time.time(); _comw_call(fn, timeout=12.0); L.append("[ok] %s (%d ms)" % (nome, (time.time() - t0) * 1000))
         except Exception as e: L.append("[ERRO] %s: %s: %s" % (nome, type(e).__name__, e))
     try:
         m = _comw_call(_w_medidor_iface, timeout=8.0); L.append("[ok] medidor da saída (pico agora: %s)" % round(float(m.GetPeakValue()), 3))
     except Exception as e: L.append("[ERRO] medidor da saída: %s: %s" % (type(e).__name__, e))
+    L.append("tempos (último): %s" % ", ".join("%s %d ms" % (k, v) for k, v in _MESA_TEMPOS.items()))
     L.append("fonte do medidor da saída: %s %s" % (_MESA_CACHE["fonte_medidor"] or "-", _MESA_CACHE["medidor_erro"]))
     dp = _MESA_CACHE["disp"] or {}
     L += ["", "Dispositivos (fonte: %s) %s" % (dp.get("fonte"), _MESA_CACHE["disp_erro"]),
@@ -10885,7 +10897,7 @@ def _mesa_diag_texto():
         L.append("volume %s: %s %s" % (k, v, _MESA_CACHE["vol_erro"].get(k, "")))
     thr = _MESA_ENG["thread"]; st = _MESA.get("stat") or {}
     L += ["", "Motor do microfone: %s | ligado=%s | saídas abertas=%s" % ("rodando" if thr and thr.is_alive() else "PARADO", _MESA["ligado"], _MESA["saidas"]),
-          "  microfone aberto: %s | canais=%s | taxa=%s | blocos lidos=%s | maior pico=%s" % (st.get("mic"), st.get("canais"), st.get("taxa"), st.get("blocos"), st.get("max")),
+          "  microfone aberto: %s | canais=%s | taxa=%s | formato=%s | blocos lidos=%s | maior pico=%s" % (st.get("mic"), st.get("canais"), st.get("taxa"), st.get("formato"), st.get("blocos"), st.get("max")),
           "  erro: %s" % (_MESA["erro"] or "-"), "  aviso: %s" % (_MESA.get("aviso") or "-"), "", "Últimos eventos:"]
     L += list(_MESA_LOG) or ["  (nenhum)"]
     L += ["", "Log completo: %s" % os.path.join(pasta_dados(), "audio_log.txt")]
@@ -10917,20 +10929,20 @@ def _mesa_motor():
             cfg = _MESA["cfg"]
             try:
                 info_in = _mesa_info(pa, w, cfg["mic"], True)
-                ent, ch_in, rate_in = _mesa_abrir(pa, info_in, True)
+                ent, ch_in, rate_in, fmt_in = _mesa_abrir(pa, info_in, True)
             except Exception as e:
                 _MESA["erro"] = "Não consegui abrir o microfone: " + str(e); _mesa_log("abrir microfone", e); return
-            _MESA["stat"] = {"mic": info_in["name"], "canais": ch_in, "taxa": rate_in, "blocos": 0, "max": 0.0}
+            _MESA["stat"] = {"mic": info_in["name"], "canais": ch_in, "taxa": rate_in, "formato": fmt_in, "blocos": 0, "max": 0.0}
             ativas = []
             try:
                 if _MESA["ligado"]:
                     nome_cabo = cfg["cabo"] or _mesa_achar_cabo(_mesa_nomes_saida_pa(pa, w))
                     if nome_cabo:
-                        st, ch, rt = _mesa_abrir(pa, _mesa_info(pa, w, nome_cabo, False), False)
-                        outs["cabo"] = (st, ch, rt, _Resamp(rate_in, rt)); ativas.append("cabo"); _MESA["cabo_nome"] = nome_cabo
+                        st, ch, rt, fm = _mesa_abrir(pa, _mesa_info(pa, w, nome_cabo, False), False)
+                        outs["cabo"] = (st, ch, rt, _Resamp(rate_in, rt), fm); ativas.append("cabo"); _MESA["cabo_nome"] = nome_cabo
                 if cfg["monitor"]:
-                    st, ch, rt = _mesa_abrir(pa, _mesa_info(pa, w, cfg["fone"], False), False)
-                    outs["fone"] = (st, ch, rt, _Resamp(rate_in, rt)); ativas.append("fone")
+                    st, ch, rt, fm = _mesa_abrir(pa, _mesa_info(pa, w, cfg["fone"], False), False)
+                    outs["fone"] = (st, ch, rt, _Resamp(rate_in, rt), fm); ativas.append("fone")
             except Exception as e:
                 _MESA["erro"] = "Não consegui abrir a saída de áudio: " + str(e); _mesa_log("abrir saída", e)
             _MESA["saidas"] = ativas; _MESA["taxa"] = rate_in
@@ -10943,7 +10955,7 @@ def _mesa_motor():
                 try: raw = ent.read(frames, exception_on_overflow=False)
                 except Exception as e:
                     _MESA["erro"] = "O microfone parou: " + str(e); _mesa_log("ler microfone", e); return
-                a = _np.frombuffer(raw, dtype=_np.int16).astype(_np.float32) / 32768.0
+                a = (_np.frombuffer(raw, dtype=_np.int16).astype(_np.float32) / 32768.0) if fmt_in == "i16" else _np.frombuffer(raw, dtype=_np.float32).astype(_np.float32)
                 if ch_in > 1 and len(a) >= ch_in: a = a[: len(a) // ch_in * ch_in].reshape(-1, ch_in).mean(axis=1)
                 if len(a) == 0: continue
                 pico = float(_np.max(_np.abs(a)))
@@ -10966,8 +10978,8 @@ def _mesa_motor():
                     g_novo = 1.0 if pico >= 10.0 ** (gate / 20.0) else 0.0
                     y = y * _np.linspace(g_ant, g_novo, len(y), dtype=_np.float32); g_ant = g_novo
                 y = _mesa_misturar(y, rate_in)
-                for nome, (st, ch, rt, rs) in list(outs.items()):
-                    try: st.write(_mesa_bytes_saida(y, rs, ch))
+                for nome, (st, ch, rt, rs, fm) in list(outs.items()):
+                    try: st.write(_mesa_bytes_saida(y, rs, ch, fm))
                     except Exception as e:
                         _MESA["erro"] = "Falha numa saída de áudio (" + nome + "): " + str(e); _mesa_log("escrever saída " + nome, e)
                         _mesa_fechar_st(st); outs.pop(nome, None)
